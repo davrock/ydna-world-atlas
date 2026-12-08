@@ -147,8 +147,9 @@ export function initLttModule(
   let activeActIdx: number | null = null;
   let storyTimer: number | null = null;
 
-  const activeKeys = new Set<string>(['ALL', 'R-M343', 'R-M420', 'I-M253', 'I-P215', 'J-M172', 'E-M96', 'G-M201']);
   const seriesList = Object.values(data.ltt.series).filter((s) => s.clade_count > 0);
+  const availableStackKeys = STACK_KEYS.filter((k) => data.ltt.series[k] && data.ltt.series[k].clade_count > 0);
+  const activeKeys = new Set<string>(['ALL', ...availableStackKeys]);
   const allS = data.ltt.series['ALL'];
 
   const actStats = STORY_ACTS.map((act) => {
@@ -304,24 +305,47 @@ export function initLttModule(
     }, 3200);
   });
 
+  const pillButtons = new Map<string, HTMLButtonElement>();
+  function syncPillStates() {
+    const allStackSelected = availableStackKeys.every((k) => activeKeys.has(k));
+    for (const [key, btn] of pillButtons.entries()) {
+      const isActive = key === 'ALL' && metricMode === 'share' ? allStackSelected : activeKeys.has(key);
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    }
+  }
+
   pillsEl.innerHTML = '';
   for (const s of seriesList) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `pill-btn ${activeKeys.has(s.key) ? 'active' : ''}`;
+    btn.className = 'pill-btn';
     btn.innerHTML = `<span class="swatch" style="background:${s.color}"></span>${s.short_label} (${s.clade_count})`;
     btn.addEventListener('click', () => {
-      if (activeKeys.has(s.key) && activeKeys.size > 1) {
-        activeKeys.delete(s.key);
-        btn.classList.remove('active');
+      if (s.key === 'ALL' && metricMode === 'share') {
+        for (const k of availableStackKeys) activeKeys.add(k);
+        activeKeys.add('ALL');
+      } else if (metricMode === 'share') {
+        const currentStackCount = availableStackKeys.filter((k) => activeKeys.has(k)).length;
+        if (activeKeys.has(s.key)) {
+          if (currentStackCount > 1) activeKeys.delete(s.key);
+        } else {
+          activeKeys.add(s.key);
+        }
       } else {
-        activeKeys.add(s.key);
-        btn.classList.add('active');
+        if (activeKeys.has(s.key) && activeKeys.size > 1) {
+          activeKeys.delete(s.key);
+        } else {
+          activeKeys.add(s.key);
+        }
       }
+      syncPillStates();
       render();
     });
+    pillButtons.set(s.key, btn);
     pillsEl.appendChild(btn);
   }
+  syncPillStates();
 
   const insightsEl = document.getElementById('ltt-insights')!;
   const mcMap = new Map(data.major_clades.map((c) => [c.clade, c]));
@@ -354,7 +378,10 @@ export function initLttModule(
               ? 'Light 220-yr Gaussian pulses'
               : 'Exact un-smoothed 200-yr bin counts';
     }
-    pillsEl.style.opacity = metricMode === 'share' ? '0.55' : '1';
+    const rawChip = showRawEl.closest('.toggle-chip') as HTMLElement | null;
+    if (rawChip) rawChip.hidden = metricMode !== 'splits';
+    pillsEl.style.opacity = '1';
+    syncPillStates();
   }
 
   function setSmoothMode(mode: SmoothMode) {
@@ -415,8 +442,15 @@ export function initLttModule(
     x: d3.ScaleLinear<number, number>,
     m: { top: number; right: number; bottom: number; left: number },
     bins: number[],
+    filterByPills: boolean,
   ) {
-    const visibleAnc = data.ancient.geocoded.filter((a) => a.year_mean !== null && a.year_mean >= bins[0] && a.year_mean <= bins[bins.length - 1]);
+    const visibleAnc = data.ancient.geocoded.filter(
+      (a) =>
+        a.year_mean !== null &&
+        a.year_mean >= bins[0] &&
+        a.year_mean <= bins[bins.length - 1] &&
+        (!filterByPills || activeKeys.has(a.major_clade)),
+    );
     // Sample evenly if very dense (>700) to keep SVG snappy
     const step = Math.max(1, Math.floor(visibleAnc.length / 650));
     const sampled = visibleAnc.filter((_, i) => i % step === 0);
@@ -455,21 +489,22 @@ export function initLttModule(
     const m = { top: 44, right: 24, bottom: 44, left: 56 };
     const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%').style('height', 'auto');
 
-    const keys = STACK_KEYS.filter((k) => data.ltt.series[k]);
+    const keys = availableStackKeys.filter((k) => activeKeys.has(k));
+    const effectiveKeys = keys.length > 0 ? keys : availableStackKeys;
     const rows: Record<string, number>[] = bins.map((b, i) => {
       const row: Record<string, number> = { year: b };
       let sum = 0;
-      for (const k of keys) {
+      for (const k of effectiveKeys) {
         const s = data.ltt.series[k];
         const v = smoothMode === 'light' ? s.light_smoothed_per_century[i] : smoothMode === 'raw' ? s.raw_per_century[i] : s.ci_smoothed_per_century[i];
         row[k] = Math.max(0, v);
         sum += row[k];
       }
-      for (const k of keys) row[k] = sum > 0.05 ? (row[k] / sum) * 100 : 0;
+      for (const k of effectiveKeys) row[k] = sum > 0.05 ? (row[k] / sum) * 100 : 0;
       return row;
     });
 
-    const stacked = d3.stack<Record<string, number>>().keys(keys)(rows);
+    const stacked = d3.stack<Record<string, number>>().keys(effectiveKeys)(rows);
     const x = d3.scaleLinear().domain([bins[0], bins[n - 1]]).range([m.left, W - m.right]);
     const y = d3.scaleLinear().domain([0, 100]).range([H - m.bottom, m.top]);
 
@@ -521,7 +556,8 @@ export function initLttModule(
     }
 
     drawSpotlight(svg, x, m, W, H, bins);
-    if (showAnc) drawAncientRail(svg, x, m, bins);
+    const allStackOn = availableStackKeys.every((k) => activeKeys.has(k));
+    if (showAnc) drawAncientRail(svg, x, m, bins, !allStackOn);
 
     const crosshair = svg.append('line').attr('y1', m.top).attr('y2', H - m.bottom).attr('stroke', '#0f172a').attr('stroke-width', 1.5).attr('stroke-dasharray', '3,2').style('opacity', 0).style('pointer-events', 'none');
 
@@ -540,7 +576,7 @@ export function initLttModule(
         const snapYr = bins[idx];
         crosshair.attr('x1', x(snapYr)).attr('x2', x(snapYr)).style('opacity', 1);
         const row = rows[idx];
-        const sorted = keys
+        const sorted = effectiveKeys
           .map((k) => ({ k, lbl: data.ltt.series[k].short_label, col: data.ltt.series[k].color, pct: row[k], raw: data.ltt.series[k].raw_per_century[idx] }))
           .filter((item) => item.pct >= 2 || item.raw > 0)
           .sort((a, b) => b.pct - a.pct)
@@ -591,7 +627,7 @@ export function initLttModule(
     }
 
     drawSpotlight(svg, x, m, W, H, bins);
-    if (showAnc) drawAncientRail(svg, x, m, bins);
+    if (showAnc) drawAncientRail(svg, x, m, bins, !activeKeys.has('ALL'));
     svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(9).tickFormat((d) => fmtYear(Number(d)))).selectAll('text').attr('font-size', 11).attr('fill', '#475569');
     svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((d) => (metricMode === 'rate' ? `${d}%` : String(d)))).selectAll('text').attr('font-size', 11).attr('fill', '#475569');
   }
