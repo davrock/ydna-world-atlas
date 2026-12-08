@@ -270,9 +270,12 @@
             </div>
             <div class="controls-inline">
               <div class="seg-control">
-                <button type="button" class="seg-btn active" data-map-view="europe-mena">Europe &amp; Near East</button>
-                <button type="button" class="seg-btn" data-map-view="eurasia">Full Eurasia</button>
-                <button type="button" class="seg-btn" data-map-view="world">Full World</button>
+                <button type="button" class="seg-btn active" data-map-view="world">Full World</button>
+                <button type="button" class="seg-btn" data-map-view="europe-mena">Europe &amp; MENA</button>
+                <button type="button" class="seg-btn" data-map-view="eurasia">Eurasia</button>
+                <button type="button" class="seg-btn" data-map-view="americas">Americas</button>
+                <button type="button" class="seg-btn" data-map-view="east-asia">East &amp; S. Asia</button>
+                <button type="button" class="seg-btn" data-map-view="africa-oceania">Africa &amp; Oceania</button>
               </div>
               <label class="toggle-chip"><input type="checkbox" id="anc-show-uncertain" checked /><span>Show basal/uncertain</span></label>
             </div>
@@ -302,14 +305,27 @@
           </div>
 
           <div class="map-layout">
-            <div class="card"><div class="map-legend" id="anc-legend"></div><div id="anc-map" class="map-stage"></div></div>
+            <div class="card">
+              <div class="map-toolbar">
+                <div class="map-legend" id="anc-legend"></div>
+                <div class="map-view-strip" role="group" aria-label="Map region presets">
+                  <button type="button" class="mini-view-btn active" data-map-view="world">World</button>
+                  <button type="button" class="mini-view-btn" data-map-view="europe-mena">Europe &amp; MENA</button>
+                  <button type="button" class="mini-view-btn" data-map-view="eurasia">Eurasia</button>
+                  <button type="button" class="mini-view-btn" data-map-view="americas">Americas</button>
+                  <button type="button" class="mini-view-btn" data-map-view="east-asia">East &amp; S. Asia</button>
+                  <button type="button" class="mini-view-btn" data-map-view="africa-oceania">Africa &amp; Oceania</button>
+                </div>
+              </div>
+              <div id="anc-map" class="map-stage"></div>
+            </div>
             <div class="side-stack">
               <div class="card" id="anc-detail"></div>
               <div class="card">
                 <h3>Watch the Turnover</h3>
                 <ul class="insight-list" style="font-size:0.82rem;">
-                  <li>Click <strong>Paleolithic / Mesolithic Hunters</strong> vs. <strong>Anatolian &amp; European Neolithic</strong> vs. <strong>Yamnaya / Bell Beaker / Corded Ware</strong> above to see <code>I2 &rarr; G2a &rarr; R1b / R1a</code> replace one another in real skeletons.</li>
-                  <li>Switch to <strong>Full World</strong> to see Indigenous American <code>Q-M3</code> and East Asian <code>O / D / C</code> ancient burials.</li>
+                  <li><strong>Scroll to zoom &amp; drag to pan</strong> anywhere on the globe, or click any haplogroup pill (e.g. <code>O</code>, <code>Q</code>, <code>D</code>, <code>B</code>, <code>M/S</code>) to auto-frame its burials.</li>
+                  <li>Click <strong>Paleolithic / Mesolithic Hunters</strong> vs. <strong>Anatolian &amp; European Neolithic</strong> vs. <strong>Yamnaya / Bell Beaker / Corded Ware</strong> above to watch <code>I2 &rarr; G2a &rarr; R1b / R1a</code> replace one another in real skeletons.</li>
                 </ul>
               </div>
             </div>
