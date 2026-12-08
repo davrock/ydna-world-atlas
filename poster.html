@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World Y-DNA Macro Atlas (A-PR2921) — 1-Page Infographic Poster</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f172a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2393c5fd' stroke-width='2.2'/%3E%3C/svg%3E" />
+    <style>
+      @page { size: 1600px 1120px; margin: 0; }
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; background: #e2e8f0; color: #0f172a; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .poster-canvas { width: 1600px; height: 1120px; margin: 0 auto; background: #faf9f6; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+      .poster-header { background: #0f172a; color: #f8fafc; padding: 16px 26px 14px; display: flex; justify-content: space-between; align-items: center; gap: 20px; border-bottom: 4px solid #2563eb; }
+      .eyebrow { margin: 0 0 3px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #93c5fd; }
+      .poster-header h1 { margin: 0; font-family: Georgia, serif; font-size: 26px; line-height: 1.15; }
+      .poster-sub { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; }
+      .kpi-row { display: flex; gap: 9px; flex-shrink: 0; }
+      .kpi-box { background: rgba(255,255,255,0.08); border: 1px solid rgba(148,163,184,0.3); border-radius: 7px; padding: 6px 11px; min-width: 122px; }
+      .kpi-box.accent { background: rgba(37,99,235,0.34); border-color: rgba(147,197,253,0.55); }
+      .kpi-k { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; font-weight: 700; }
+      .kpi-v { display: block; font-size: 18px; font-weight: 800; color: #fff; line-height: 1.2; font-variant-numeric: tabular-nums; }
+      .kpi-s { display: block; font-size: 9.5px; color: #cbd5e1; }
+
+      .poster-grid { display: grid; grid-template-columns: 1.04fr 0.96fr; grid-template-rows: 1.03fr 0.97fr; gap: 13px; padding: 13px 18px; min-height: 0; }
+      .panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 14px 9px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+      .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+      .panel-title { margin: 0; font-family: Georgia, serif; font-size: 14.5px; font-weight: 700; color: #0f172a; }
+      .panel-tag { font-size: 10px; font-weight: 700; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 2px 8px; }
+      .panel-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .panel-note { margin: 4px 0 0; font-size: 10px; color: #475569; line-height: 1.35; }
+      .legend-inline { display: flex; flex-wrap: wrap; gap: 4px 9px; font-size: 10px; margin-bottom: 4px; color: #334155; }
+      .ldot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
+
+      .hm-table { width: 100%; border-collapse: collapse; font-size: 9.6px; font-variant-numeric: tabular-nums; }
+      .hm-table th, .hm-table td { padding: 3px 3.5px; border: 1px solid #e2e8f0; text-align: center; }
+      .hm-table th:first-child, .hm-table td:first-child { text-align: left; padding-left: 6px; font-weight: 700; background: #f8fafc; color: #0f172a; white-space: nowrap; }
+      .hm-table thead th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+
+      .poster-footer { background: #0f172a; color: #cbd5e1; padding: 8px 24px; font-size: 10.5px; display: flex; justify-content: space-between; align-items: center; }
+      .poster-footer strong { color: #ffffff; }
+    </style>
+  </head>
+  <body>
+    <div class="poster-canvas">
+      <header class="poster-header">
+        <div>
+          <p class="eyebrow">Tier 1 Global Human Y-DNA Tree (A-PR2921) &bull; 100% Aggregate &amp; GDPR-Clean</p>
+          <h1>World Y-DNA Macro Atlas: 235,000 Years of Human Paternal History</h1>
+          <p class="poster-sub">Comparing R1b, R1a, I1, I2, J1, J2, E, G, N, O, Q &amp; C across <span id="p-tot-sub">731,446</span> SNP-tested men (FTDNA Discover <span id="p-ver">v2026.11.29</span>)</p>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-box"><span class="kpi-k">Global Testers</span><span class="kpi-v" id="p-kpi-tot">731,446</span><span class="kpi-s">A-PR2921 root</span></div>
+          <div class="kpi-box"><span class="kpi-k">Global Backbone</span><span class="kpi-v" id="p-kpi-clades">—</span><span class="kpi-s">All world letters A–T</span></div>
+          <div class="kpi-box"><span class="kpi-k">E-M2 Bottleneck</span><span class="kpi-v" id="p-kpi-i1">22,557 yrs</span><span class="kpi-s">G-M201 next (19,944 yrs)</span></div>
+          <div class="kpi-box accent"><span class="kpi-k">Ancient DNA</span><span class="kpi-v" id="p-kpi-anc">—</span><span class="kpi-s">Geocoded worldwide</span></div>
+        </div>
+      </header>
+
+      <main class="poster-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">A. Five Acts of Human Y-DNA — Passing the Global Baton (12,000 BCE &rarr; 800 CE)</h2>
+            <span class="panel-tag">100% Stacked Share of Global Macro Branching</span>
+          </div>
+          <div class="panel-body">
+            <div id="p-ribbon" style="flex:1;min-height:0;"></div>
+            <p class="panel-note">
+              Watch humankind’s paternal momentum shift from <strong>Mesolithic Hunters (I2, E, J, O, Q)</strong> &rarr; <strong>Neolithic Farmers (G2a, J2, E)</strong> &rarr; the <strong>Bronze Age Steppe &amp; Nordic Explosion (R1b, R1a, I1, N)</strong> &rarr; Classical &amp; Medieval waves.
+            </p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">B. Global Ancient DNA Atlas (Europe, Near East, Steppe, Asia &amp; Americas)</h2>
+            <span class="panel-tag">Colored Strictly by Major Y-DNA Haplogroup</span>
+          </div>
+          <div class="panel-body">
+            <div class="legend-inline" id="p-map-legend"></div>
+            <div id="p-map" style="flex:1;min-height:0;"></div>
+            <p class="panel-note">
+              Published ancient genomes from Upper Paleolithic hunter-gatherers through Anatolian Neolithic farmers, Yamnaya steppe pastoralists, Bell Beaker, Viking, and Indigenous American burials.
+            </p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">C. World Normalized Country Prevalence Matrix (16 Sovereign Nations)</h2>
+            <span class="panel-tag">% of Each Country's FTDNA Testers</span>
+          </div>
+          <div class="panel-body">
+            <div id="p-heatmap" style="flex:1;overflow:hidden;"></div>
+            <p class="panel-note">
+              Testing-bias-adjusted shares reveal crisp regional strongholds: <strong>Ireland</strong> (R1b), <strong>Poland</strong> (R1a), <strong>Sweden</strong> (I1), <strong>Croatia</strong> (I2), <strong>Finland</strong> (N), <strong>Greece/Turkey</strong> (J2), <strong>Saudi Arabia</strong> (J1), <strong>Egypt</strong> (E), <strong>China</strong> (O), and <strong>Mexico</strong> (Q).
+            </p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">D. Testing Bias vs. World Reality: FTDNA Kits vs. Est. Living Men</h2>
+            <span class="panel-tag">47 Modeled Countries (UN Male Pop.)</span>
+          </div>
+          <div class="panel-body">
+            <div id="p-bias" style="flex:1;min-height:0;"></div>
+            <p class="panel-note">
+              Grey = share of FTDNA kits (~75% European/US); Color = share of population-weighted living men across 47 modeled countries. East Asian <strong>O</strong>, South Asian <strong>H/R1a</strong>, and African <strong>E</strong> surge massively when weighted by real world population.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="poster-footer">
+        <div>
+          <strong>Tier 1 World Y-DNA:</strong> https://davrock.github.io/ydna-world-atlas/ &nbsp;&bull;&nbsp;
+          <strong>Tier 2 Macro R1b:</strong> https://davrock.github.io/r1b-macro-atlas/ &nbsp;&bull;&nbsp;
+          <strong>Tier 3 Deep R-S1194:</strong> https://davrock.github.io/r-s1194-atlas/
+        </div>
+        <div>Source: Public aggregate FTDNA Discover JSONs (<span id="p-ftr-date">—</span>) &middot; Zero member PII</div>
+      </footer>
+    </div>
+    <script type="module" src="./src/poster.ts"></script>
+  </body>
+</html>

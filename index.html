@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World Y-DNA Macro Atlas (A-PR2921) — 235,000 Years of Human Paternal History</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f172a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2393c5fd' stroke-width='2.2'/%3E%3Cpath d='M7 16h18M16 7c3 3 3 15 0 18M16 7c-3 3-3 15 0 18' fill='none' stroke='%2393c5fd' stroke-width='1.5'/%3E%3C/svg%3E" />
+    <meta
+      name="description"
+      content="Tier-1 Global Human Y-DNA Macro Atlas (A-PR2921): 5-Act Story of humankind’s paternal lineages across R1b, R1a, I1, I2, J1, J2, E, G, N, O, Q, C, T, zoomable global tree, ancient DNA migration map, and 28-country normalized prevalence heatmap."
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <nav class="tier-bar" aria-label="Y-DNA Atlas Suite navigation">
+      <div class="tier-bar-inner">
+        <div class="tier-crumbs">
+          <span style="font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-right:0.3rem;">Y-DNA Atlas Suite:</span>
+          <span class="tier-current">Tier 1 &middot; World Y-DNA (A-PR2921)</span>
+          <span class="tier-sep">&rsaquo;</span>
+          <a class="tier-link" href="https://davrock.github.io/r1b-macro-atlas/">Tier 2 &middot; Macro R1b (R-M343)</a>
+          <span class="tier-sep">&rsaquo;</span>
+          <a class="tier-link" href="https://davrock.github.io/r-s1194-atlas/">Tier 3 &middot; Deep R-S1194</a>
+        </div>
+        <span style="color:#94a3b8;">Zoom from humankind down to individual SNP subclades</span>
+      </div>
+    </nav>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <div>
+          <p class="eyebrow">Human Y-Chromosome Tree (A-PR2921 &rarr; A..T) &bull; Tier-1 Global Comparative Companion</p>
+          <h1>World Y-DNA Macro Atlas: 235,000 Years of Paternal History</h1>
+          <p class="subtitle">
+            An open, aggregate, GDPR-clean global companion across all <strong id="hdr-global-testers">731,446</strong>
+            SNP-tested men on FTDNA Discover (<span id="hdr-tree-ver">v2026.11.29</span>) — comparing
+            <strong>R1b</strong>, <strong>R1a</strong>, <strong>I1</strong>, <strong>I2</strong>, <strong>J1</strong>,
+            <strong>J2</strong>, <strong>E</strong>, <strong>G</strong>, <strong>N</strong>, <strong>O</strong>,
+            <strong>Q</strong>, and <strong>C</strong> side-by-side from Ice Age hunters to modern nations.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-secondary" id="glossary-toggle-btn">? Plain-English Glossary</button>
+          <a class="btn-secondary" href="./poster.html" target="_blank" rel="noopener">Print / 1-Page Poster</a>
+          <a class="btn-primary" href="https://davrock.github.io/r1b-macro-atlas/" target="_blank" rel="noopener">Drill Into R1b (Tier 2) &rarr;</a>
+        </div>
+      </div>
+
+      <div class="container" id="glossary-panel" hidden>
+        <div class="glossary-card">
+          <div class="card-head-row" style="margin-bottom:0.5rem;">
+            <h2 style="margin:0;font-size:1rem;">Plain-English Glossary &amp; Global Sampling Methodology</h2>
+            <button type="button" class="btn-ghost" id="glossary-close-btn" style="padding:0.2rem 0.6rem;font-size:0.8rem;">Close &times;</button>
+          </div>
+          <div class="glossary-grid">
+            <div><strong>Three-Tier Atlas Suite:</strong> Tier 1 (this page) maps the global human Y-tree (<code>A-PR2921</code>). Tier 2 zooms into <strong>Macro R1b</strong> (919 clades). Tier 3 zooms into <strong>Deep R-S1194</strong> (349 clades, 100% leaf-level).</div>
+            <div><strong>Balanced Global Expansion:</strong> To prevent European R1b from drowning out global diversity, this crawl expands R1b to <code>&ge;8,000</code> kits, major Eurasian/MENA clades (<code>R1a, I, J, E</code>) to <code>&ge;3,500</code>, and global clades (<code>G, N, O, Q, C, T, H, L, D</code>) to <code>&ge;1,200</code>.</div>
+            <div><strong>The Bronze Age Y-Bottleneck:</strong> Around 3500–2000 BCE, a handful of Steppe and Nordic paternal lines (<code>R1b</code>, <code>R1a</code>, <code>I1</code>, <code>N</code>) experienced explosive multi-generational reproductive dominance while older Mesolithic &amp; Neolithic lines shrank.</div>
+            <div><strong>Testing Bias vs. Living Men:</strong> FTDNA’s tester pool is ~75% European/North American. Weighting each country’s testing-adjusted prevalence by UN male population reveals why <strong>O</strong> (East Asia), <strong>R1a</strong>, <strong>E</strong>, and <strong>H</strong> dominate living global demography.</div>
+            <div><strong>100% GDPR-Clean &amp; Aggregate:</strong> Exclusively compiled from public FTDNA Discover aggregate clade JSONs and published ancient genomes — zero kit IDs, zero surnames, zero private records.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container kpi-strip" id="kpi-strip" aria-label="Key global dataset metrics">
+        <div class="kpi-card has-tip" tabindex="0" data-tip="Total SNP-tested men on FTDNA's Public Y-DNA Haplotree rooted at A-PR2921 (~231,804 BCE).">
+          <span class="kpi-label">Global SNP-Tested Men <span class="kpi-q" aria-hidden="true">?</span></span>
+          <span class="kpi-val" id="kpi-global">—</span>
+          <span class="kpi-sub" id="kpi-global-sub">Loading Discover root...</span>
+        </div>
+        <div class="kpi-card has-tip" tabindex="0" data-tip="Balanced global macro backbone covering every major world haplogroup A through T.">
+          <span class="kpi-label">Global Macro Clades <span class="kpi-q" aria-hidden="true">?</span></span>
+          <span class="kpi-val" id="kpi-clades">—</span>
+          <span class="kpi-sub" id="kpi-clades-sub">Complete balanced backbone</span>
+        </div>
+        <div class="kpi-card has-tip" tabindex="0" data-tip="Sub-Saharan/West African E1b1a (E-M2, 18,451 kits) survived 22,557 years as a single unbroken male line before exploding during the Bantu Expansion — alongside G-M201 (19,944 yrs) and R-M269 (8,191 yrs).">
+          <span class="kpi-label">E-M2 Sleeper Bottleneck <span class="kpi-q" aria-hidden="true">?</span></span>
+          <span class="kpi-val" id="kpi-bottleneck">—</span>
+          <span class="kpi-sub" id="kpi-bottleneck-sub">Longest major regional bottleneck</span>
+        </div>
+        <div class="kpi-card has-tip" tabindex="0" data-tip="Unique published ancient genomes aggregated across all world haplogroups from Upper Paleolithic hunters to Medieval burials.">
+          <span class="kpi-label">Global Ancient DNA <span class="kpi-q" aria-hidden="true">?</span></span>
+          <span class="kpi-val" id="kpi-ancient">—</span>
+          <span class="kpi-sub" id="kpi-ancient-sub">Geocoded across 6 continents</span>
+        </div>
+        <div class="kpi-card kpi-highlight has-tip" tabindex="0" data-tip="R1b leads FTDNA's Western testing pool (~41%), whereas East Asian Haplogroup O leads living global male carriers once weighted by world population.">
+          <span class="kpi-label">Largest Tested Group <span class="kpi-q" aria-hidden="true">?</span></span>
+          <span class="kpi-val" id="kpi-top">—</span>
+          <span class="kpi-sub" id="kpi-top-sub">FTDNA kits vs. world population</span>
+        </div>
+      </div>
+
+      <div class="container">
+        <details class="overview-drawer" id="overview-drawer" open>
+          <summary class="overview-summary">
+            <span><strong>At a Glance:</strong> How all <strong id="ov-total">731,446</strong> SNP-tested men divide across humankind’s major haplogroups</span>
+            <span class="overview-toggle-hint">Click to collapse / expand</span>
+          </summary>
+          <div class="overview-body">
+            <div class="lookup-block">
+              <div class="lookup-row">
+                <label for="atlas-lookup-input" class="lookup-label">Find a Global Haplogroup / Clade:</label>
+                <input type="search" id="atlas-lookup-input" class="text-input lookup-input" placeholder="Type any major SNP (e.g. R-M343, R-M420, I-M253, I-P215, J-M172, E-V13, G-M201, N-M231, O-M175)..." />
+                <div class="lookup-examples">
+                  <span class="muted" style="font-size:0.75rem;">Try:</span>
+                  <button type="button" class="example-chip" data-try="R-M343">R1b</button>
+                  <button type="button" class="example-chip" data-try="R-M420">R1a</button>
+                  <button type="button" class="example-chip" data-try="I-M253">I1</button>
+                  <button type="button" class="example-chip" data-try="G-M201">G2a</button>
+                  <button type="button" class="example-chip" data-try="E-V13">E-V13</button>
+                  <button type="button" class="example-chip" data-try="N-M231">N</button>
+                </div>
+              </div>
+              <div id="atlas-lookup-results" class="lookup-results" hidden></div>
+            </div>
+
+            <div class="root-split-block">
+              <div class="root-split-head">
+                <span class="mini-kicker">Share of All FTDNA SNP-Tested Men (Click any segment to inspect its global countries)</span>
+                <span class="muted">See Tab 4 for population-weighted living global men</span>
+              </div>
+              <div class="root-split-bar" id="overview-root-bar"></div>
+            </div>
+
+            <div>
+              <div class="mini-kicker" style="margin-bottom:0.4rem;">Top 10 Global Haplogroups (Click any card to view its normalized country profile)</div>
+              <div class="branch-mini-grid" id="overview-branches"></div>
+            </div>
+
+            <div class="guide-grid">
+              <button type="button" class="guide-card" data-jump-tab="0"><span class="guide-num">Tab 1 &middot; Story</span><strong>5-Act Global Baton Handoff</strong><span>Hunters &rarr; Farmers &rarr; Steppe &rarr; Classical/Medieval waves</span></button>
+              <button type="button" class="guide-card" data-jump-tab="1"><span class="guide-num">Tab 2 &middot; Tree</span><strong>Human Y-Tree &amp; Bottlenecks</strong><span>Zoomable A-PR2921 wheel + I1 23k-yr sleeper outlier</span></button>
+              <button type="button" class="guide-card" data-jump-tab="2"><span class="guide-num">Tab 3 &middot; Ancient</span><strong>World Ancient DNA Map</strong><span>45,000 BCE &rarr; 1600 CE + 11 archaeological horizons</span></button>
+              <button type="button" class="guide-card" data-jump-tab="3"><span class="guide-num">Tab 4 &middot; World</span><strong>28-Country Heatmap &amp; Bias</strong><span>Normalized world prevalence + FTDNA kits vs. living men</span></button>
+              <button type="button" class="guide-card" data-jump-tab="4"><span class="guide-num">Tab 5 &middot; Compare</span><strong>Head-to-Head &amp; Suite</strong><span>Compare R1b vs R1a, I1 vs I2, G vs R1b + drill-down links</span></button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="container nav-wrap">
+        <div class="tablist" role="tablist" aria-label="World Y-DNA Atlas modules">
+          <button type="button" role="tab" id="tab-ltt" aria-selected="true" data-panel="panel-ltt">1. Five Acts of Y-DNA (LTT)</button>
+          <button type="button" role="tab" id="tab-phylo" aria-selected="false" data-panel="panel-phylo">2. Global Tree &amp; Bottlenecks</button>
+          <button type="button" role="tab" id="tab-ancient" aria-selected="false" data-panel="panel-ancient">3. World Ancient DNA Map</button>
+          <button type="button" role="tab" id="tab-geo" aria-selected="false" data-panel="panel-geo">4. World Heatmap &amp; Living Men</button>
+          <button type="button" role="tab" id="tab-compare" aria-selected="false" data-panel="panel-compare">5. Haplogroup Comparator</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- TAB 1 -->
+      <section role="tabpanel" id="panel-ltt" aria-labelledby="tab-ltt" tabindex="0">
+        <div class="panel-inner">
+          <div class="section-head">
+            <div>
+              <h2>The Story of Humankind’s Paternal Tree — Who Thrived When?</h2>
+              <p class="lead">
+                Step through five eras across <strong id="ltt-n-clades">—</strong> dated global macro clades to watch the
+                demographic baton pass from Paleolithic/Mesolithic hunter-gatherers (<code>I2</code>, <code>E</code>, <code>J</code>)
+                to Neolithic farmers (<code>G2a</code>, <code>J2</code>) and the Bronze Age Steppe &amp; Nordic explosion (<code>R1b</code>, <code>R1a</code>, <code>I1</code>, <code>N</code>).
+              </p>
+            </div>
+            <div class="controls-inline">
+              <div class="seg-control" role="group" aria-label="Chart mode">
+                <button type="button" id="ltt-metric-share" class="seg-btn active">Share of Era Growth (%)</button>
+                <button type="button" id="ltt-metric-splits" class="seg-btn">New Branches / 200y</button>
+                <button type="button" id="ltt-metric-rate" class="seg-btn">Growth Velocity (&lambda;)</button>
+              </div>
+              <div class="seg-control" role="group" aria-label="Smoothing">
+                <button type="button" id="ltt-smooth-ci" class="seg-btn active">Smoothed (68% CI)</button>
+                <button type="button" id="ltt-smooth-light" class="seg-btn">Sharper Pulses</button>
+                <button type="button" id="ltt-smooth-raw" class="seg-btn">Exact Counts</button>
+              </div>
+              <label class="toggle-chip"><input type="checkbox" id="ltt-show-raw" checked /><span>Grey bars</span></label>
+              <label class="toggle-chip"><input type="checkbox" id="ltt-show-ancient" checked /><span>Ancient DNA rail</span></label>
+              <label class="toggle-chip"><input type="checkbox" id="ltt-cap-800" checked /><span>Focus 12k BCE &rarr; 800 CE</span></label>
+            </div>
+          </div>
+
+          <div class="story-shell">
+            <div class="story-shell-head">
+              <div>
+                <h3>Five Acts of Human Y-DNA: Hunters &rarr; Farmers &rarr; Steppe &rarr; Modern Realms</h3>
+                <span class="muted" style="font-size:0.8rem;">Click any act to spotlight that epoch on the timeline below, or play the guided walkthrough</span>
+              </div>
+              <div class="story-nav-controls">
+                <button type="button" class="btn-secondary" id="story-prev-btn" style="padding:0.35rem 0.65rem;font-size:0.78rem;">&larr; Prev</button>
+                <button type="button" class="btn-primary" id="story-play-btn" style="padding:0.35rem 0.75rem;font-size:0.78rem;">&#9654; Play 5-Act Story</button>
+                <button type="button" class="btn-secondary" id="story-next-btn" style="padding:0.35rem 0.65rem;font-size:0.78rem;">Next &rarr;</button>
+                <button type="button" class="btn-ghost" id="story-clear-btn" style="padding:0.35rem 0.6rem;font-size:0.78rem;" hidden>Show Full Timeline</button>
+              </div>
+            </div>
+            <div class="act-strip" id="story-act-strip"></div>
+            <div class="act-spotlight" id="story-spotlight"></div>
+          </div>
+
+          <div class="clade-pills" id="ltt-pills"></div>
+
+          <div class="card chart-card">
+            <div class="chart-title-row">
+              <h3 id="ltt-chart-title">Passing the Global Baton</h3>
+              <span class="badge-neutral" id="ltt-mode-badge">100% stacked share</span>
+            </div>
+            <div id="ltt-chart" class="chart-stage"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card"><h3>Cumulative Surviving Global Macro Branches</h3><div id="ltt-cum-chart" class="chart-stage-sm"></div></div>
+            <div class="card"><h3>Key Global Diversification Takeaways</h3><ul class="insight-list" id="ltt-insights"></ul></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2 -->
+      <section role="tabpanel" id="panel-phylo" aria-labelledby="tab-phylo" tabindex="0" hidden>
+        <div class="panel-inner">
+          <div class="section-head">
+            <div>
+              <h2>Zoomable Human Y-DNA Tree, Starbursts &amp; Millennia-Long Bottlenecks</h2>
+              <p class="lead">Drill through <code>A-PR2921</code> down to every major world haplogroup, or color by bottleneck duration to spot extreme sleeper lines like <code>I1 (I-M253)</code> and <code>R1b-M269</code>.</p>
+            </div>
+            <div class="seg-control">
+              <button type="button" id="phylo-color-branch" class="seg-btn active">By Haplogroup</button>
+              <button type="button" id="phylo-color-era" class="seg-btn">By TMRCA Era</button>
+              <button type="button" id="phylo-color-bottleneck" class="seg-btn">By Bottleneck Span</button>
+            </div>
+          </div>
+          <div class="quick-zoom-bar" id="phylo-quick-zoom"></div>
+          <div class="phylo-layout">
+            <div class="card">
+              <div id="phylo-breadcrumb" class="phylo-breadcrumb"></div>
+              <div id="phylo-legend" class="map-legend"></div>
+              <div id="phylo-sunburst"></div>
+            </div>
+            <div class="side-stack">
+              <div class="card" id="phylo-detail"></div>
+              <div class="card">
+                <h3>Bottleneck Span vs. Clade Size (Log Scale)</h3>
+                <p class="small-note">Notice <code>I-M253</code> (~22.5k yrs) and <code>R-M269</code> (8,191 yrs) sitting far to the right as millennia-long sleepers that exploded into tens of millions of living men.</p>
+                <div id="phylo-scatter"></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card deferred-table-card">
+              <h3>Top Global Founder Starbursts</h3>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Global starbursts">
+                <table class="data-table" id="phylo-starburst-table"><thead><tr><th>Clade</th><th>Direct Children</th><th>TMRCA</th><th>Global Kits</th></tr></thead><tbody></tbody></table>
+              </div>
+            </div>
+            <div class="card deferred-table-card">
+              <h3>Longest Global Sleeper Bottlenecks (&ge;3,000 yrs, &ge;500 kits)</h3>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Global bottlenecks">
+                <table class="data-table" id="phylo-bottleneck-table"><thead><tr><th>Clade</th><th>Bottleneck</th><th>Formed &rarr; TMRCA</th><th>Global Kits</th></tr></thead><tbody></tbody></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3 -->
+      <section role="tabpanel" id="panel-ancient" aria-labelledby="tab-ancient" tabindex="0" hidden>
+        <div class="panel-inner">
+          <div class="section-head">
+            <div>
+              <h2>World Ancient DNA Migration Atlas (45,000 BCE &rarr; 1600 CE)</h2>
+              <p class="lead"><strong id="anc-geo-count">—</strong> geocoded ancient genomes across all human Y-DNA haplogroups (+<strong id="anc-pend-count">—</strong> awaiting coordinates). Filter by archaeological culture horizon or scrub through time.</p>
+            </div>
+            <div class="controls-inline">
+              <div class="seg-control">
+                <button type="button" class="seg-btn active" data-map-view="europe-mena">Europe &amp; Near East</button>
+                <button type="button" class="seg-btn" data-map-view="eurasia">Full Eurasia</button>
+                <button type="button" class="seg-btn" data-map-view="world">Full World</button>
+              </div>
+              <label class="toggle-chip"><input type="checkbox" id="anc-show-uncertain" checked /><span>Show basal/uncertain</span></label>
+            </div>
+          </div>
+
+          <div class="card slider-card">
+            <div class="slider-row">
+              <button type="button" id="anc-play-btn" class="btn-primary">&#9654; Play Migration Timeline</button>
+              <div class="slider-wrap">
+                <input type="range" id="anc-slider" min="-45000" max="1600" step="200" value="1600" aria-label="Ancient DNA year cutoff" />
+                <div class="slider-ticks"><span>45k BCE</span><span>12k BCE</span><span>6k BCE (Neolithic)</span><span>2.5k BCE (Bronze)</span><span>1 CE</span><span>1600 CE</span></div>
+              </div>
+              <div class="slider-readout">
+                <span class="readout-label">Showing burials up to</span>
+                <strong id="anc-year-label">1600 CE</strong>
+                <span class="readout-sub" id="anc-count-label">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="chart-title-row">
+              <h3>Archaeological Culture Horizons (Click any horizon to filter map &amp; catalog)</h3>
+              <span class="badge-neutral">Stacked bars reveal the exact haplogroup turnover from Hunters &rarr; Neolithic Farmers &rarr; Steppe &rarr; Vikings</span>
+            </div>
+            <div id="anc-culture-grid" class="culture-grid"></div>
+          </div>
+
+          <div class="map-layout">
+            <div class="card"><div class="map-legend" id="anc-legend"></div><div id="anc-map" class="map-stage"></div></div>
+            <div class="side-stack">
+              <div class="card" id="anc-detail"></div>
+              <div class="card">
+                <h3>Watch the Turnover</h3>
+                <ul class="insight-list" style="font-size:0.82rem;">
+                  <li>Click <strong>Paleolithic / Mesolithic Hunters</strong> vs. <strong>Anatolian &amp; European Neolithic</strong> vs. <strong>Yamnaya / Bell Beaker / Corded Ware</strong> above to see <code>I2 &rarr; G2a &rarr; R1b / R1a</code> replace one another in real skeletons.</li>
+                  <li>Switch to <strong>Full World</strong> to see Indigenous American <code>Q-M3</code> and East Asian <code>O / D / C</code> ancient burials.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card deferred-table-card">
+              <div class="card-head-row"><h3>Global Ancient DNA Catalog</h3><input type="search" id="anc-search-input" class="text-input" style="max-width:260px;" placeholder="Filter site, country, culture, SNP..." /></div>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Geocoded global ancient burials">
+                <table class="data-table" id="anc-geo-table"><thead><tr><th>Sample</th><th>Date</th><th>SNP</th><th>Site / Country</th><th>Culture</th></tr></thead><tbody></tbody></table>
+              </div>
+            </div>
+            <div class="card deferred-table-card">
+              <h3>Recent Placements Awaiting Coordinates</h3>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Pending ancient burials">
+                <table class="data-table" id="anc-pend-table"><thead><tr><th>Code</th><th>Date</th><th>SNP</th><th>Haplogroup</th><th>Country</th></tr></thead><tbody></tbody></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4 -->
+      <section role="tabpanel" id="panel-geo" aria-labelledby="tab-geo" tabindex="0" hidden>
+        <div class="panel-inner">
+          <div class="section-head">
+            <div>
+              <h2>World Homelands: 28-Country Heatmap &amp; Global Testing-Bias Correction</h2>
+              <p class="lead">Adjusting for each nation’s FTDNA denominator reveals every major haplogroup’s true geographic stronghold — and population-weighting reveals how global living carriers flip dramatically toward East &amp; South Asia and Africa.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="chart-title-row">
+              <h3>28-Country &times; 12-Haplogroup Normalized Prevalence Matrix</h3>
+              <span class="badge-neutral">Each column shaded to its own peak &middot; Click any cell to inspect below</span>
+            </div>
+            <div id="world-heatmap-wrap" class="heatmap-wrap" tabindex="0" role="region" aria-label="World country prevalence heatmap"></div>
+          </div>
+
+          <div class="card">
+            <div class="chart-title-row">
+              <h3>Testing Bias vs. World Demography: FTDNA Kits vs. Est. Living Men (47 Modeled Countries)</h3>
+              <span class="badge-neutral">Watch East Asian O, South Asian H/R1a, and African E surge once weighted by population</span>
+            </div>
+            <div id="world-bias-chart"></div>
+          </div>
+
+          <div class="card">
+            <div class="triage-controls">
+              <label for="geo-clade-select" class="lookup-label">Inspect Haplogroup:</label>
+              <select id="geo-clade-select" class="select-input"></select>
+              <div class="seg-control">
+                <button type="button" id="mode-prev" class="seg-btn active">Adjusted Share (%)</button>
+                <button type="button" id="mode-pop" class="seg-btn">Est. Living Men</button>
+                <button type="button" id="mode-raw" class="seg-btn">Raw Headcount</button>
+              </div>
+              <label class="toggle-chip" id="geo-include-diaspora-wrap" hidden><input type="checkbox" id="geo-include-diaspora" /><span>Include US / Canada / Brazil / Australia</span></label>
+            </div>
+            <h3 id="geo-chart-title" style="margin-bottom:0.2rem;">—</h3>
+            <p class="small-note" id="geo-chart-sub"></p>
+            <div id="geo-bar-chart" class="chart-stage-md"></div>
+            <p class="footnote" id="geo-chart-footnote"></p>
+          </div>
+
+          <div class="card deferred-table-card">
+            <h3>Major World Haplogroups Summary</h3>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="World haplogroups summary">
+              <table class="data-table" id="global-matrix-table"><thead><tr><th>Haplogroup &amp; Signature</th><th>TMRCA</th><th>FTDNA Kits</th><th>% Kits</th><th>Top Homeland</th><th>Ancient DNA</th><th>Links</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5 -->
+      <section role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" tabindex="0" hidden>
+        <div class="panel-inner">
+          <div class="section-head">
+            <div>
+              <h2>Head-to-Head Haplogroup Comparator &amp; 3-Tier Atlas Suite</h2>
+              <p class="lead">Compare any two world haplogroups side-by-side or drill deeper into the nested R1b and R-S1194 companion atlases.</p>
+            </div>
+            <div class="lookup-examples">
+              <span class="muted" style="font-size:0.75rem;">Classic matchups:</span>
+              <button type="button" class="example-chip" data-cmp-pair="R-M343|R-M420">R1b vs R1a</button>
+              <button type="button" class="example-chip" data-cmp-pair="I-M253|I-P215">I1 vs I2</button>
+              <button type="button" class="example-chip" data-cmp-pair="G-M201|R-M343">G (Farmers) vs R1b</button>
+              <button type="button" class="example-chip" data-cmp-pair="J-M267|J-M172">J1 vs J2</button>
+              <button type="button" class="example-chip" data-cmp-pair="E-M96|J-M172">E vs J2</button>
+              <button type="button" class="example-chip" data-cmp-pair="N-M231|R-M420">N vs R1a</button>
+              <button type="button" class="example-chip" data-cmp-pair="O-M175|Q-M242">O vs Q</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="compare-pickers">
+              <div><label for="cmp-select-a" class="lookup-label" style="display:block;margin-bottom:0.3rem;">Haplogroup A</label><select id="cmp-select-a" class="select-input" style="width:100%;"></select></div>
+              <div class="compare-vs">vs.</div>
+              <div><label for="cmp-select-b" class="lookup-label" style="display:block;margin-bottom:0.3rem;">Haplogroup B</label><select id="cmp-select-b" class="select-input" style="width:100%;"></select></div>
+            </div>
+            <div id="cmp-output"></div>
+          </div>
+
+          <div class="card">
+            <h3>The 3-Tier Zoomable Y-DNA Atlas Suite &amp; Companion Tools</h3>
+            <div class="companion-grid">
+              <div class="companion-card">
+                <div><h4>Tier 2 · Macro R1b Comparative Atlas</h4><p>Zoom directly into R1b (R-M343): 919 clades, 302,358 testers, 1,700 ancient burials, 5-Act Baton Handoff across L21, U106, DF27, U152, Z2103 &amp; more.</p></div>
+                <a class="btn-primary" href="https://davrock.github.io/r1b-macro-atlas/" target="_blank" rel="noopener">Open Tier 2 · Macro R1b &rarr;</a>
+              </div>
+              <div class="companion-card">
+                <div><h4>Tier 3 · Deep R-S1194 Subclade Atlas</h4><p>100% leaf-level subclade exemplar: all 349 clades, Roman/Medieval pulses, BAM-verified ancient DNA errata, and STR convergence analysis.</p></div>
+                <a class="btn-secondary" href="https://davrock.github.io/r-s1194-atlas/" target="_blank" rel="noopener">Open Tier 3 · Deep R-S1194 &rarr;</a>
+              </div>
+              <div class="companion-card">
+                <div><h4>YClade — Free Browser STR &amp; SNP Predictor</h4><p>Need to place an individual kit from 12–111 Y-STRs or raw autosomal/VCF data? Runs 100% client-side in your browser.</p></div>
+                <a class="btn-secondary" href="https://yclade.vercel.app/str" target="_blank" rel="noopener">Open YClade Predictor &nearr;</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="method-banner">
+            <strong>Data Provenance &amp; EU GDPR Privacy Guarantee:</strong> Built exclusively from public aggregate FTDNA Discover clade JSONs (<code>discover.familytreedna.com</code>) and published ancient genomes. Zero member kit IDs, zero living-person surnames, zero private project data.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p><strong>World Y-DNA Macro Atlas</strong> &middot; Public aggregate data from <a href="https://discover.familytreedna.com/y-dna/A-PR2921/story" target="_blank" rel="noopener">FTDNA Discover</a> (<span id="ftr-ver">v2026.11.29</span>, snapshot <span id="ftr-date">—</span>) &middot; 100% GDPR-clean.</p>
+        <div class="footer-right">
+          <a href="https://davrock.github.io/r1b-macro-atlas/">Tier 2 · Macro R1b</a>
+          <span>&middot;</span>
+          <a href="https://davrock.github.io/r-s1194-atlas/">Tier 3 · Deep R-S1194</a>
+          <span>&middot;</span>
+          <a href="https://yclade.vercel.app/str" target="_blank" rel="noopener">YClade</a>
+        </div>
+      </div>
+    </footer>
+
+    <div id="tooltip" class="tooltip" role="status" aria-live="polite" hidden></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
