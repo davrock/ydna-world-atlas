@@ -131,45 +131,76 @@ export function initGeoExplorerModule(
       .map((d) => ({ ...d, kitPct: (d.kits / sK) * 100, menPct: (d.estMen / sM) * 100, delta: (d.estMen / sM) * 100 - (d.kits / sK) * 100 }))
       .sort((a, b) => b.menPct - a.menPct);
 
-    const W = Math.max(container.clientWidth || 640, 360);
-    const rowH = 34;
-    const m = { top: 24, right: 135, bottom: 32, left: 60 };
+    const W = Math.max(container.clientWidth || 720, 420);
+    const rowH = 38;
+    const m = { top: 28, right: 175, bottom: 32, left: 56 };
     const H = rows.length * rowH + m.top + m.bottom;
 
     const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%').style('height', 'auto');
     const maxP = d3.max(rows, (d) => Math.max(d.kitPct, d.menPct)) || 45;
     const x = d3.scaleLinear().domain([0, maxP * 1.12]).nice().range([m.left, W - m.right]);
-    const y = d3.scaleBand<string>().domain(rows.map((d) => d.short)).range([m.top, H - m.bottom]).padding(0.24);
+    const y = d3.scaleBand<string>().domain(rows.map((d) => d.short)).range([m.top, H - m.bottom]).padding(0.2);
 
     const lg = svg.append('g').attr('transform', `translate(${m.left}, 12)`);
-    lg.append('rect').attr('width', 11).attr('height', 8).attr('y', -7).attr('rx', 2).attr('fill', '#94a3b8');
-    lg.append('text').attr('x', 15).attr('y', 0).attr('font-size', 10).attr('fill', '#475569').text('Share of FTDNA Kits (%)');
-    lg.append('rect').attr('x', 155).attr('width', 11).attr('height', 8).attr('y', -7).attr('rx', 2).attr('fill', '#db2777');
-    lg.append('text').attr('x', 170).attr('y', 0).attr('font-size', 10).attr('font-weight', 700).attr('fill', '#0f172a').text('Share of Est. Old-World Living Men (47 modeled countries, %)');
+    lg.append('rect').attr('width', 12).attr('height', 9).attr('y', -8).attr('rx', 2).attr('fill', '#94a3b8');
+    lg.append('text').attr('x', 16).attr('y', 0).attr('font-size', 10.5).attr('fill', '#475569').text('Top bar: Share of FTDNA Kits (%)');
+    const multiX = 205;
+    ['#db2777', '#7c3aed', '#2563eb', '#dc2626'].forEach((col, i) => {
+      lg.append('rect').attr('x', multiX + i * 3.5).attr('width', 3.5).attr('height', 9).attr('y', -8).attr('rx', i === 0 || i === 3 ? 1 : 0).attr('fill', col);
+    });
+    lg.append('text').attr('x', multiX + 19).attr('y', 0).attr('font-size', 10.5).attr('font-weight', 700).attr('fill', '#0f172a').text('Bottom bar: Share of Est. Living Men (48 modeled countries, %)');
 
     svg.append('g').attr('stroke', '#e2e8f0').attr('stroke-dasharray', '2,3').selectAll('line').data(x.ticks(5)).join('line').attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', m.top).attr('y2', H - m.bottom);
 
-    const bh = Math.max(6, y.bandwidth() / 2 - 1);
+    const bh = Math.max(9, Math.floor((y.bandwidth() - 3) / 2));
     for (const d of rows) {
       const y0 = y(d.short)!;
-      svg.append('rect').attr('x', m.left).attr('y', y0).attr('width', Math.max(2, x(d.kitPct) - m.left)).attr('height', bh).attr('fill', '#94a3b8').attr('rx', 2);
-      svg
-        .append('rect')
-        .attr('x', m.left)
-        .attr('y', y0 + bh + 2)
-        .attr('width', Math.max(2, x(d.menPct) - m.left))
-        .attr('height', bh)
-        .attr('fill', d.color)
-        .attr('rx', 2)
+      const rowG = svg
+        .append('g')
         .style('cursor', 'pointer')
         .on('click', () => selectClade(d.clade))
         .on('mousemove', (ev) => {
-          showTip(ev, `<strong>${d.short} (<code>${d.clade}</code>)</strong><br/>FTDNA Kits: <b>${d.kits.toLocaleString()}</b> (${d.kitPct.toFixed(1)}%)<br/>Est. Living Men (modeled Old World): <b>${fmtMen(d.estMen)}</b> (${d.menPct.toFixed(1)}%)<br/>Testing-bias shift: <b>${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(1)} pts</b>`);
+          showTip(
+            ev,
+            `<strong>${d.short} (<code>${d.clade}</code>)</strong><br/>FTDNA Kits: <b>${d.kits.toLocaleString()}</b> (${d.kitPct.toFixed(1)}%)<br/>Est. Living Men (48 modeled countries): <b>${fmtMen(d.estMen)}</b> (${d.menPct.toFixed(1)}%)<br/>Testing-bias shift: <b>${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(1)} pts</b>`,
+          );
         })
         .on('mouseleave', hideTip);
-      const maxX = Math.max(x(d.kitPct), x(d.menPct));
+
+      // Full-row transparent hit target so hovering either bar or label shows tooltip
+      rowG
+        .append('rect')
+        .attr('x', m.left)
+        .attr('y', y0 - 2)
+        .attr('width', W - m.left - 8)
+        .attr('height', y.bandwidth() + 4)
+        .attr('fill', 'transparent');
+
+      // Top grey bar: FTDNA kits %
+      const kitW = Math.max(2, x(d.kitPct) - m.left);
+      rowG.append('rect').attr('x', m.left).attr('y', y0).attr('width', kitW).attr('height', bh).attr('fill', '#94a3b8').attr('rx', 2);
+      rowG
+        .append('text')
+        .attr('x', m.left + kitW + 5)
+        .attr('y', y0 + bh - 1.5)
+        .attr('font-size', 9.5)
+        .attr('font-weight', 600)
+        .attr('fill', '#64748b')
+        .text(`${d.kitPct.toFixed(1)}% kits`);
+
+      // Bottom colored bar: Est. living men %
+      const menW = Math.max(2, x(d.menPct) - m.left);
+      const yBot = y0 + bh + 3;
+      rowG.append('rect').attr('x', m.left).attr('y', yBot).attr('width', menW).attr('height', bh).attr('fill', d.color).attr('rx', 2);
       const sign = d.delta >= 0 ? '+' : '';
-      svg.append('text').attr('x', maxX + 6).attr('y', y0 + y.bandwidth() / 2 + 4).attr('font-size', 10).attr('font-weight', 700).attr('fill', d.delta >= 1 ? '#15803d' : d.delta <= -1 ? '#b91c1c' : '#475569').text(`${fmtMen(d.estMen)} (${sign}${d.delta.toFixed(1)} pts)`);
+      rowG
+        .append('text')
+        .attr('x', m.left + menW + 5)
+        .attr('y', yBot + bh - 1.5)
+        .attr('font-size', 10)
+        .attr('font-weight', 700)
+        .attr('fill', d.delta >= 1 ? '#15803d' : d.delta <= -1 ? '#b91c1c' : '#475569')
+        .text(`${d.menPct.toFixed(1)}% · ${fmtMen(d.estMen)} (${sign}${d.delta.toFixed(1)} pts)`);
     }
 
     svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).tickSize(0)).selectAll('text').attr('font-size', 11).attr('font-weight', 700).attr('dx', -6);

@@ -241,30 +241,39 @@ export function initPhyloExplorerModule(
       })
       .on('mouseleave', hideTip);
 
-    const labeled = visible.filter((d) => {
-      const ang = ((d.x1 - d.x0) / spanX) * 2 * Math.PI;
-      return ang > (d.depth - focusNode.depth <= 2 ? 0.16 : 0.25);
-    });
-    svg
-      .append('g')
-      .style('pointer-events', 'none')
-      .selectAll('text')
-      .data(labeled)
-      .join('text')
-      .attr('transform', (d) => {
-        const a0 = ((d.x0 - x0F) / spanX) * 2 * Math.PI;
-        const a1 = ((d.x1 - x0F) / spanX) * 2 * Math.PI;
-        const midAngle = ((a0 + a1) / 2) * (180 / Math.PI) - 90;
-        const r = innerR + (d.y0 - y0F - 0.5) * ringW;
-        const flip = midAngle > 90 && midAngle < 270 ? 180 : 0;
-        return `rotate(${midAngle}) translate(${r},0) rotate(${flip})`;
-      })
-      .attr('dy', '0.32em')
-      .attr('text-anchor', 'middle')
-      .attr('font-size', 8.3)
-      .attr('font-weight', 700)
-      .attr('fill', '#ffffff')
-      .text((d) => d.data.clade);
+    // Orient wedge labels tangentially along the arc (so adjacent concentric rings never collide)
+    // and only render when the arc length comfortably fits the label text.
+    const labelG = svg.append('g').style('pointer-events', 'none');
+    for (const d of visible) {
+      const a0 = ((d.x0 - x0F) / spanX) * 2 * Math.PI;
+      const a1 = ((d.x1 - x0F) / spanX) * 2 * Math.PI;
+      const ang = a1 - a0;
+      const r = innerR + (d.y0 - y0F - 0.5) * ringW;
+      const arcLen = ang * r;
+      const txt = d.data.clade;
+      const estW = txt.length * 5.1;
+      if (arcLen < estW + 8 || ringW < 14) continue;
+
+      const midRad = (a0 + a1) / 2;
+      const midDeg = (midRad * 180) / Math.PI - 90;
+      // Rotate tangentially; keep text right-side-up on the bottom half of the wheel
+      const tx = Math.cos(midRad - Math.PI / 2) * r;
+      const ty = Math.sin(midRad - Math.PI / 2) * r;
+      let rot = midDeg + 90;
+      if (rot > 90 && rot < 270) rot += 180;
+      labelG
+        .append('text')
+        .attr('transform', `translate(${tx.toFixed(1)},${ty.toFixed(1)}) rotate(${rot.toFixed(1)})`)
+        .attr('dy', '0.32em')
+        .attr('text-anchor', 'middle')
+        .attr('font-size', 8.4)
+        .attr('font-weight', 700)
+        .attr('fill', '#ffffff')
+        .attr('paint-order', 'stroke')
+        .attr('stroke', 'rgba(15,23,42,0.35)')
+        .attr('stroke-width', 2)
+        .text(txt);
+    }
 
     const hub = svg
       .append('g')
@@ -315,21 +324,66 @@ export function initPhyloExplorerModule(
       })
       .on('mouseleave', hideTip);
 
-    // Label standout famous bottlenecks cleanly (I-M253, R-M269, E-V13, etc.)
-    const famous = new Set(['I-M253', 'R-M269', 'R-M198', 'J-P58', 'E-V13', 'N-M46', 'Q-M3']);
-    svg
-      .append('g')
-      .style('pointer-events', 'none')
-      .selectAll('text')
-      .data(pts.filter((p) => famous.has(p.clade) || (p.bottleneck_yrs! >= 14000 && p.testers >= 5000)))
-      .join('text')
-      .attr('x', (d) => (d.bottleneck_yrs! > maxB * 0.75 ? x(d.bottleneck_yrs!) - 8 : x(d.bottleneck_yrs!) + 7))
-      .attr('y', (d) => y(d.testers) + 3)
-      .attr('text-anchor', (d) => (d.bottleneck_yrs! > maxB * 0.75 ? 'end' : 'start'))
-      .attr('font-size', 9.5)
-      .attr('font-weight', 700)
-      .attr('fill', '#0f172a')
-      .text((d) => d.clade);
+    // Label standout famous bottlenecks cleanly with bounding-box collision avoidance
+    const famous = new Set(['I-M253', 'R-M269', 'R-M198', 'J-P58', 'E-V13', 'N-M46', 'Q-M3', 'A-L1098', 'BT-M42', 'G-M201', 'E-M2', 'T-M184']);
+    const labelCandidates = pts
+      .filter((p) => famous.has(p.clade) || (p.bottleneck_yrs! >= 16000 && p.testers >= 5000))
+      .sort((a, b) => {
+        const af = famous.has(a.clade) ? 1 : 0;
+        const bf = famous.has(b.clade) ? 1 : 0;
+        if (af !== bf) return bf - af;
+        return b.bottleneck_yrs! * Math.log10(b.testers + 10) - a.bottleneck_yrs! * Math.log10(a.testers + 10);
+      });
+
+    const lblG = svg.append('g').style('pointer-events', 'none');
+    const placed: Array<{ x0: number; x1: number; y0: number; y1: number }> = [];
+    for (const d of labelCandidates) {
+      const px = x(d.bottleneck_yrs!);
+      const py = y(d.testers);
+      const txt = d.clade;
+      const tw = txt.length * 5.8 + 6;
+      const th = 12;
+      const offsets: Array<{ dx: number; dy: number; anchor: 'start' | 'end' | 'middle' }> =
+        d.bottleneck_yrs! > maxB * 0.72
+          ? [
+              { dx: -9, dy: 3, anchor: 'end' },
+              { dx: 0, dy: -10, anchor: 'middle' },
+              { dx: 0, dy: 15, anchor: 'middle' },
+            ]
+          : [
+              { dx: 8, dy: 3, anchor: 'start' },
+              { dx: -8, dy: 3, anchor: 'end' },
+              { dx: 0, dy: -10, anchor: 'middle' },
+              { dx: 0, dy: 15, anchor: 'middle' },
+              { dx: 8, dy: -9, anchor: 'start' },
+              { dx: 8, dy: 14, anchor: 'start' },
+            ];
+      for (const o of offsets) {
+        const tx = px + o.dx;
+        const ty = py + o.dy;
+        const x0 = o.anchor === 'start' ? tx : o.anchor === 'end' ? tx - tw : tx - tw / 2;
+        const x1 = x0 + tw;
+        const y0 = ty - th + 2;
+        const y1 = ty + 3;
+        if (x0 < m.left + 2 || x1 > W - m.right + 14 || y0 < m.top - 6 || y1 > H - m.bottom - 2) continue;
+        const hits = placed.some((b) => !(x1 + 2 < b.x0 || x0 - 2 > b.x1 || y1 + 2 < b.y0 || y0 - 2 > b.y1));
+        if (hits) continue;
+        placed.push({ x0, x1, y0, y1 });
+        lblG
+          .append('text')
+          .attr('x', tx)
+          .attr('y', ty)
+          .attr('text-anchor', o.anchor)
+          .attr('font-size', 9.4)
+          .attr('font-weight', 700)
+          .attr('fill', '#0f172a')
+          .attr('paint-order', 'stroke')
+          .attr('stroke', '#ffffff')
+          .attr('stroke-width', 2.6)
+          .text(txt);
+        break;
+      }
+    }
 
     svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(5)).selectAll('text').attr('font-size', 10);
     svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).tickValues([100, 1000, 10000, 100000]).tickFormat((d) => Number(d).toLocaleString())).selectAll('text').attr('font-size', 10);
