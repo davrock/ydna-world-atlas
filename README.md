@@ -9,3 +9,10 @@
 - **Tier 3 · Deep R-S1194 Subclade Atlas (Leaf-Level):** https://davrock.github.io/r-s1194-atlas/
 
 Summarizes all **731,446 SNP-tested men** on FTDNA Discover (`v2026.11.29`) across a balanced global macro backbone (`R1b`, `R1a`, `I1`, `I2`, `J1`, `J2`, `E`, `G`, `N`, `O`, `Q`, `C`, `T`, `H`, `L`, `R2`, `D`, `B`, `A`) with zero living-person PII.
+
+## Privacy, Attribution & Non-Affiliation
+
+- **Zero member PII (EU GDPR-clean):** `public/data/ydna-world-atlas.json` contains **only** aggregate clade statistics and published ancient DNA records — zero kit IDs, zero living-person surnames, zero private emails. Verified automatically by `scripts/verify_atlas_data.py`.
+- **Non-Affiliation & Attribution:** Independent, non-commercial community visualization — not affiliated with, sponsored by, or endorsed by FamilyTreeDNA / Gene by Gene, Ltd. All haplotree branch names, age estimates, and aggregate totals are credited to FamilyTreeDNA Discover; ancient DNA metadata originates from published academic studies.
+- **Immediate Takedown Policy:** If FamilyTreeDNA / Gene by Gene, Ltd. requests removal or modification of any Discover-derived snapshot data, it will be honored immediately.
+
