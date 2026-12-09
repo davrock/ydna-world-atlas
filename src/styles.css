@@ -1772,3 +1772,132 @@ code {
   font-size: 0.75rem;
   color: var(--ink-muted);
 }
+
+
+/* ============================================================================
+   Researcher Export Actions, Toast & Mobile Polish
+   ============================================================================ */
+.export-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.2rem 0.52rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.export-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.atlas-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1200;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.atlas-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 720px) {
+  .container {
+    padding-inline: 0.8rem;
+  }
+  .tier-bar-inner {
+    padding: 0.4rem 0.8rem;
+  }
+  .header-actions {
+    width: 100%;
+  }
+  .seg-control {
+    flex-wrap: wrap;
+  }
+}
+
+/* Zero horizontal overflow on narrow mobile viewports */
+.panel-inner,
+.grid-2 > *,
+.map-layout > *,
+.phylo-layout > *,
+.side-stack,
+.card,
+.table-scroll,
+.heatmap-wrap,
+.chart-stage-lg,
+.chart-stage-md {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.heatmap-wrap {
+  overflow-x: auto;
+}
+
+@media (max-width: 720px) {
+  .grid-2,
+  .map-layout,
+  .phylo-layout,
+  .compare-grid,
+  .compare-select-row,
+  .story-acts-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .select-input,
+  .text-input {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .slider-row {
+    flex-wrap: wrap;
+  }
+  .slider-wrap {
+    min-width: 0;
+    width: 100%;
+  }
+  .slider-readout {
+    align-items: flex-start;
+    min-width: 0;
+  }
+  .chart-title-row,
+  .card-head-row {
+    flex-wrap: wrap;
+  }
+  .badge-neutral,
+  .badge-accent,
+  .badge-warn {
+    white-space: normal;
+  }
+  .tier-bar-inner > span {
+    display: none;
+  }
+}

@@ -4,6 +4,15 @@ import { initPhyloExplorerModule } from './charts/phyloExplorer';
 import { initAncientMapModule } from './charts/ancientMap';
 import { initGeoExplorerModule } from './charts/geoExplorer';
 import { initCladeCompareModule } from './charts/cladeCompare';
+import {
+  mountCiteButton,
+  mountCsvExportButton,
+  mountSvgExportButton,
+  readUrlState,
+  syncUrlState,
+  wireKeyboardShortcuts,
+  wireShareButton,
+} from './utils/atlasTools';
 
 function createTooltip() {
   const tip = document.getElementById('tooltip')!;
@@ -314,41 +323,99 @@ async function boot() {
   const geo = initGeoExplorerModule(data, showTip, hideTip);
   initCladeCompareModule(data);
 
+  let activeTabName = 'ltt';
+  let activeClade: string | null = null;
+  const panelToTab: Record<string, string> = {
+    'panel-ltt': 'ltt',
+    'panel-phylo': 'phylo',
+    'panel-ancient': 'ancient',
+    'panel-geo': 'geo',
+    'panel-compare': 'compare',
+  };
+  const tabToIdx: Record<string, number> = { ltt: 0, phylo: 1, ancient: 2, geo: 3, compare: 4 };
+
   const tabs = setupTabs((panelId) => {
+    activeTabName = panelToTab[panelId] || 'ltt';
+    syncUrlState(activeTabName, activeClade);
     if (panelId === 'panel-ltt') ltt.rerender();
     else if (panelId === 'panel-phylo') phylo.rerender();
     else if (panelId === 'panel-geo') geo.rerender();
   });
 
   jumpAncientEraRef = (cutoff, b) => {
+    activeClade = b;
     tabs.activate(2);
     ancient.jumpToEra(cutoff, b);
     document.getElementById('panel-ancient')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  hydrateOverview(data, (k) => {
-    tabs.activate(3);
-    geo.selectClade(k);
-    document.getElementById('panel-geo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, tabs.activate);
+  hydrateOverview(
+    data,
+    (k) => {
+      activeClade = k;
+      tabs.activate(3);
+      geo.selectClade(k);
+      syncUrlState('geo', k);
+      document.getElementById('panel-geo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    tabs.activate,
+  );
 
   hydrateLookup(data, {
     jumpPhyloClade: (k) => {
+      activeClade = k;
       tabs.activate(1);
       phylo.zoomToClade(k);
+      syncUrlState('phylo', k);
       document.getElementById('panel-phylo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
     jumpGeoClade: (k) => {
+      activeClade = k;
       tabs.activate(3);
       geo.selectClade(k);
+      syncUrlState('geo', k);
       document.getElementById('panel-geo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
     jumpAncientClade: (b, s) => {
+      activeClade = b;
       tabs.activate(2);
       ancient.filterByBucket(b, s);
+      syncUrlState('ancient', b);
       document.getElementById('panel-ancient')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
   });
+
+  // Researcher exports (SVG charts + CSV catalogs + Citation + URL Share + Keyboard shortcuts)
+  const credit = `World Y-DNA Macro Atlas (A-PR2921) · FTDNA Discover v${data.meta.discover_tree_version} · https://davrock.github.io/ydna-world-atlas/`;
+  mountSvgExportButton('ltt-chart', 'world-ydna-branching-timeline', credit);
+  mountSvgExportButton('phylo-sunburst', 'world-ydna-phylogeny-wheel', credit);
+  mountSvgExportButton('anc-map', 'world-ydna-ancient-dna-map', credit);
+  mountSvgExportButton('world-bias-chart', 'world-ydna-testing-bias', credit);
+  mountCsvExportButton('anc-geo-table', 'world-ydna-ancient-burials', () => ({
+    headers: ['Code', 'Name', 'Mean Year', 'Haplogroup', 'Major Clade', 'Site', 'Country', 'Culture', 'Lat', 'Lon', 'Discover URL'],
+    rows: data.ancient.geocoded.map((a) => [a.code, a.name, a.year_mean, a.haplogroup, a.major_clade, a.site, a.country, a.culture, a.lat, a.lon, a.discover_url]),
+  }));
+  mountCsvExportButton('global-matrix-table', 'world-ydna-major-haplogroups', () => ({
+    headers: ['Clade', 'Label', 'Region', 'Formed Mean', 'TMRCA Mean', 'Bottleneck Yrs', 'Global Kits', 'Share of World %', 'Ancient Burials'],
+    rows: data.major_clades.map((c) => [c.clade, c.label, c.region_tag, c.formed_mean, c.tmrca_mean, c.bottleneck_yrs, c.global_testers, c.share_of_world_pct, c.ancient_count]),
+  }));
+  mountCiteButton(
+    `World Y-DNA Macro Atlas (A-PR2921). Aggregate visualization of FTDNA Discover v${data.meta.discover_tree_version} (snapshot ${data.meta.generated_at_utc.slice(0, 10)}) and published ancient Y-DNA genomes. https://davrock.github.io/ydna-world-atlas/`,
+  );
+  wireShareButton('share-view-btn', () => ({ tab: activeTabName, clade: activeClade }));
+  wireKeyboardShortcuts();
+
+  // Restore deep-linked tab & clade from URL query (?tab=phylo&clade=I-M253)
+  const initialUrl = readUrlState();
+  if (initialUrl.tab && initialUrl.tab in tabToIdx) {
+    activeClade = initialUrl.clade;
+    tabs.activate(tabToIdx[initialUrl.tab]);
+    if (initialUrl.clade) {
+      if (initialUrl.tab === 'phylo') phylo.zoomToClade(initialUrl.clade);
+      else if (initialUrl.tab === 'geo') geo.selectClade(initialUrl.clade);
+      else if (initialUrl.tab === 'ancient') ancient.filterByBucket(initialUrl.clade);
+    }
+  }
 
   let rt: number | null = null;
   window.addEventListener('resize', () => {
