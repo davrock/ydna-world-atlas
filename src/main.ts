@@ -6,8 +6,6 @@ import { initGeoExplorerModule } from './charts/geoExplorer';
 import { initCladeCompareModule } from './charts/cladeCompare';
 import {
   mountCiteButton,
-  mountCsvExportButton,
-  mountSvgExportButton,
   readUrlState,
   syncUrlState,
   wireKeyboardShortcuts,
@@ -385,20 +383,6 @@ async function boot() {
     },
   });
 
-  // Researcher exports (SVG charts + CSV catalogs + Citation + URL Share + Keyboard shortcuts)
-  const credit = `World Y-DNA Macro Atlas (A-PR2921) · FTDNA Discover v${data.meta.discover_tree_version} · https://davrock.github.io/ydna-world-atlas/`;
-  mountSvgExportButton('ltt-chart', 'world-ydna-branching-timeline', credit);
-  mountSvgExportButton('phylo-sunburst', 'world-ydna-phylogeny-wheel', credit);
-  mountSvgExportButton('anc-map', 'world-ydna-ancient-dna-map', credit);
-  mountSvgExportButton('world-bias-chart', 'world-ydna-testing-bias', credit);
-  mountCsvExportButton('anc-geo-table', 'world-ydna-ancient-burials', () => ({
-    headers: ['Code', 'Name', 'Mean Year', 'Haplogroup', 'Major Clade', 'Site', 'Country', 'Culture', 'Lat', 'Lon', 'Discover URL'],
-    rows: data.ancient.geocoded.map((a) => [a.code, a.name, a.year_mean, a.haplogroup, a.major_clade, a.site, a.country, a.culture, a.lat, a.lon, a.discover_url]),
-  }));
-  mountCsvExportButton('global-matrix-table', 'world-ydna-major-haplogroups', () => ({
-    headers: ['Clade', 'Label', 'Region', 'Formed Mean', 'TMRCA Mean', 'Bottleneck Yrs', 'Global Kits', 'Share of World %', 'Ancient Burials'],
-    rows: data.major_clades.map((c) => [c.clade, c.label, c.region_tag, c.formed_mean, c.tmrca_mean, c.bottleneck_yrs, c.global_testers, c.share_of_world_pct, c.ancient_count]),
-  }));
   mountCiteButton(
     `World Y-DNA Macro Atlas (A-PR2921). Aggregate visualization of FTDNA Discover v${data.meta.discover_tree_version} (snapshot ${data.meta.generated_at_utc.slice(0, 10)}) and published ancient Y-DNA genomes. https://davrock.github.io/ydna-world-atlas/`,
   );
