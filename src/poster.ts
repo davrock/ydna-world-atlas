@@ -151,25 +151,30 @@ function drawBias(data: AtlasData) {
 
   const W = 710;
   const H = 355;
-  const m = { top: 20, right: 120, bottom: 26, left: 52 };
+  const m = { top: 22, right: 160, bottom: 26, left: 48 };
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%').style('height', '100%');
   const maxP = d3.max(rows, (d) => Math.max(d.kitPct, d.menPct)) || 45;
   const x = d3.scaleLinear().domain([0, maxP * 1.12]).nice().range([m.left, W - m.right]);
-  const y = d3.scaleBand<string>().domain(rows.map((d) => d.short)).range([m.top, H - m.bottom]).padding(0.22);
+  const y = d3.scaleBand<string>().domain(rows.map((d) => d.short)).range([m.top, H - m.bottom]).padding(0.18);
 
-  const lg = svg.append('g').attr('transform', `translate(${m.left}, 10)`);
+  const lg = svg.append('g').attr('transform', `translate(${m.left}, 11)`);
   lg.append('rect').attr('width', 10).attr('height', 7).attr('y', -6).attr('rx', 2).attr('fill', '#94a3b8');
-  lg.append('text').attr('x', 14).attr('y', 0).attr('font-size', 9.5).attr('fill', '#475569').text('Share of FTDNA Kits (%)');
-  lg.append('rect').attr('x', 145).attr('width', 10).attr('height', 7).attr('y', -6).attr('rx', 2).attr('fill', '#db2777');
-  lg.append('text').attr('x', 159).attr('y', 0).attr('font-size', 9.5).attr('font-weight', 700).attr('fill', '#0f172a').text('Share of Est. Living Men (47 countries, %)');
+  lg.append('text').attr('x', 14).attr('y', 0).attr('font-size', 9.5).attr('fill', '#475569').text('Top: FTDNA Kits (%)');
+  ['#db2777', '#7c3aed', '#2563eb', '#dc2626'].forEach((col, i) => {
+    lg.append('rect').attr('x', 136 + i * 3).attr('width', 3).attr('height', 7).attr('y', -6).attr('fill', col);
+  });
+  lg.append('text').attr('x', 152).attr('y', 0).attr('font-size', 9.5).attr('font-weight', 700).attr('fill', '#0f172a').text('Bottom: Est. Living Men (48 modeled countries, %)');
 
-  const bh = Math.max(5, y.bandwidth() / 2 - 1);
+  const bh = Math.max(7, Math.floor((y.bandwidth() - 2) / 2));
   for (const d of rows) {
     const y0 = y(d.short)!;
-    svg.append('rect').attr('x', m.left).attr('y', y0).attr('width', Math.max(2, x(d.kitPct) - m.left)).attr('height', bh).attr('fill', '#94a3b8').attr('rx', 2);
-    svg.append('rect').attr('x', m.left).attr('y', y0 + bh + 1.5).attr('width', Math.max(2, x(d.menPct) - m.left)).attr('height', bh).attr('fill', d.color).attr('rx', 2);
-    const mx = Math.max(x(d.kitPct), x(d.menPct));
-    svg.append('text').attr('x', mx + 5).attr('y', y0 + y.bandwidth() / 2 + 3.5).attr('font-size', 9.5).attr('font-weight', 700).attr('fill', d.delta >= 1 ? '#15803d' : d.delta <= -1 ? '#b91c1c' : '#475569').text(`${fmtMen(d.estMen)} (${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(1)} pts)`);
+    const kw = Math.max(2, x(d.kitPct) - m.left);
+    const mw = Math.max(2, x(d.menPct) - m.left);
+    svg.append('rect').attr('x', m.left).attr('y', y0).attr('width', kw).attr('height', bh).attr('fill', '#94a3b8').attr('rx', 2);
+    svg.append('text').attr('x', m.left + kw + 4).attr('y', y0 + bh - 0.5).attr('font-size', 8.3).attr('font-weight', 600).attr('fill', '#64748b').text(`${d.kitPct.toFixed(1)}% kits`);
+    const yBot = y0 + bh + 2;
+    svg.append('rect').attr('x', m.left).attr('y', yBot).attr('width', mw).attr('height', bh).attr('fill', d.color).attr('rx', 2);
+    svg.append('text').attr('x', m.left + mw + 4).attr('y', yBot + bh - 0.5).attr('font-size', 8.8).attr('font-weight', 700).attr('fill', d.delta >= 1 ? '#15803d' : d.delta <= -1 ? '#b91c1c' : '#475569').text(`${d.menPct.toFixed(1)}% · ${fmtMen(d.estMen)} (${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(1)} pts)`);
   }
   svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).tickSize(0)).selectAll('text').attr('font-size', 10).attr('font-weight', 700);
   svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(5).tickFormat((d) => `${d}%`)).selectAll('text').attr('font-size', 9.5);
