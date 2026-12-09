@@ -1,5 +1,6 @@
 import * as d3 from 'd3';
 import type { AtlasData, LttSeries } from '../types';
+import { PALEOCLIMATE_HORIZONS } from '../utils/editorialAtlas';
 
 export function fmtYear(y: number | null): string {
   if (y === null || y === undefined) return '—';
@@ -123,6 +124,7 @@ export function initLttModule(
   const pillsEl = document.getElementById('ltt-pills')!;
   const showRawEl = document.getElementById('ltt-show-raw') as HTMLInputElement;
   const showAncEl = document.getElementById('ltt-show-ancient') as HTMLInputElement;
+  const showClimateEl = document.getElementById('ltt-show-climate') as HTMLInputElement | null;
   const capEraEl = document.getElementById('ltt-cap-800') as HTMLInputElement;
   const btnCi = document.getElementById('ltt-smooth-ci') as HTMLButtonElement | null;
   const btnLight = document.getElementById('ltt-smooth-light') as HTMLButtonElement | null;
@@ -210,26 +212,10 @@ export function initLttModule(
     if (clearStoryBtn) clearStoryBtn.hidden = activeActIdx === null;
 
     if (activeActIdx === null) {
-      spotlightEl.style.setProperty('--act-color', '#1d4ed8');
-      spotlightEl.innerHTML = `
-        <div>
-          <h4 class="act-spotlight-title">Full 13,000-Year Panorama (${data.ltt.clades_plotted} Global Macro Clades)</h4>
-          <p class="act-spotlight-copy">
-            Click any of the five acts above to watch humankind’s paternal baton shift from <strong>Mesolithic Hunter-Gatherers (I2, E, J, O, Q)</strong>
-            &rarr; <strong>Neolithic Farmers (G2a, J2, E)</strong> &rarr; the <strong>Bronze Age Steppe &amp; Nordic Explosion (R1b, R1a, I1, N)</strong>, or hover across the ribbon below.
-          </p>
-        </div>
-        <div class="act-spotlight-side">
-          <button type="button" class="btn-primary" id="spotlight-start-act1">Start at Act I: Post-Ice Age Hunters &rarr;</button>
-        </div>
-      `;
-      document.getElementById('spotlight-start-act1')?.addEventListener('click', () => {
-        activeActIdx = 0;
-        renderStoryBoard();
-        render();
-      });
+      spotlightEl.hidden = true;
       return;
     }
+    spotlightEl.hidden = false;
 
     const { act, totalRaw, ranks, eraAncientCount } = actStats[activeActIdx];
     const maxRaw = Math.max(1, ranks[0]?.raw || 1);
@@ -385,7 +371,7 @@ export function initLttModule(
               : 'Exact un-smoothed 200-yr bin counts';
       }
     }
-    const rawChip = showRawEl.closest('.toggle-chip') as HTMLElement | null;
+    const rawChip = showRawEl.closest('.toggle-chip, .toggle-row') as HTMLElement | null;
     if (rawChip) rawChip.hidden = metricMode !== 'splits';
     pillsEl.style.opacity = '1';
     syncPillStates();
@@ -432,6 +418,55 @@ export function initLttModule(
     H: number,
     bins: number[],
   ) {
+    if (showClimateEl?.checked) {
+      const cg = svg.append('g');
+      let lastLabelX = -1e9;
+      for (const h of PALEOCLIMATE_HORIZONS) {
+        if (h.end < bins[0] || h.start > bins[bins.length - 1]) continue;
+        const x0 = x(Math.max(h.start, bins[0]));
+        const x1 = x(Math.min(h.end, bins[bins.length - 1]));
+        if (x1 <= x0 - 1) continue;
+        const bw = Math.max(3, x1 - x0);
+        cg.append('rect')
+          .attr('x', x0)
+          .attr('y', m.top)
+          .attr('width', bw)
+          .attr('height', H - m.top - m.bottom)
+          .attr('fill', h.color)
+          .attr('fill-opacity', 0.45)
+          .style('cursor', 'help')
+          .on('mousemove', (ev) =>
+            showTip(ev, `<strong>${h.label}</strong> (${fmtYear(h.start)}–${fmtYear(h.end)})<br/>${h.note}`),
+          )
+          .on('mouseleave', hideTip);
+        cg.append('line')
+          .attr('x1', x0)
+          .attr('x2', x0)
+          .attr('y1', m.top)
+          .attr('y2', H - m.bottom)
+          .attr('stroke', h.stroke)
+          .attr('stroke-width', 1.1)
+          .attr('stroke-opacity', 0.55)
+          .attr('stroke-dasharray', '3,3')
+          .style('pointer-events', 'none');
+        const lx = x0 + bw / 2;
+        if (lx - lastLabelX >= 78 && lx >= m.left + 32 && lx <= W - m.right - 32) {
+          lastLabelX = lx;
+          cg.append('text')
+            .attr('x', lx)
+            .attr('y', m.top + 11)
+            .attr('text-anchor', 'middle')
+            .attr('font-size', 8.8)
+            .attr('font-weight', 700)
+            .attr('fill', h.stroke)
+            .style('paint-order', 'stroke')
+            .attr('stroke', 'rgba(255,255,255,0.88)')
+            .attr('stroke-width', 2.6)
+            .style('pointer-events', 'none')
+            .text(h.shortLabel);
+        }
+      }
+    }
     if (activeActIdx === null) return;
     const act = STORY_ACTS[activeActIdx];
     const x0 = x(Math.max(act.start, bins[0]));
@@ -791,6 +826,7 @@ export function initLttModule(
 
   showRawEl.addEventListener('change', render);
   showAncEl.addEventListener('change', render);
+  showClimateEl?.addEventListener('change', render);
   capEraEl.addEventListener('change', render);
 
   renderStoryBoard();

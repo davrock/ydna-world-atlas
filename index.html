@@ -36,25 +36,31 @@
       </div>
     </nav>
 
-    <header class="site-header">
+    <header class="site-header editorial-header">
       <div class="container header-inner">
-        <div>
-          <p class="eyebrow">Human Y-Chromosome Tree (A-PR2921 &rarr; A..T) &bull; Tier-1 Global Comparative Companion</p>
-          <h1>World Y-DNA Macro Atlas: 235,000 Years of Paternal History</h1>
+        <div class="header-brand">
+          <p class="eyebrow">Human Y-Chromosome Tree (A-PR2921 &rarr; A..T) &bull; Tier 1 Global Companion</p>
+          <h1>World Y-DNA Atlas: 235,000 Years of Paternal History</h1>
           <p class="subtitle">
-            An open, aggregate, GDPR-clean global companion across all <strong id="hdr-global-testers">731,446</strong>
-            SNP-tested men on FTDNA Discover (<span id="hdr-tree-ver">v2026.11.29</span>) — comparing
-            <strong>R1b</strong>, <strong>R1a</strong>, <strong>I1</strong>, <strong>I2</strong>, <strong>J1</strong>,
-            <strong>J2</strong>, <strong>E</strong>, <strong>G</strong>, <strong>N</strong>, <strong>O</strong>,
-            <strong>Q</strong>, and <strong>C</strong> side-by-side from Ice Age hunters to modern nations.
+            <strong id="hdr-global-testers">731,446</strong> SNP-tested men (Discover <span id="hdr-tree-ver">v2026.11.29</span>) — comparing <strong>R1b</strong>, <strong>R1a</strong>, <strong>I1</strong>, <strong>I2</strong>, <strong>J1/J2</strong>, <strong>E</strong>, <strong>G</strong>, <strong>N</strong>, <strong>O</strong>, <strong>Q</strong> &amp; <strong>C</strong>.
           </p>
         </div>
-        <div class="header-actions">
-          <button type="button" class="btn-secondary" id="share-view-btn" title="Copy a direct link to the current tab &amp; clade">&#128279; Copy Share Link</button>
-          <button type="button" class="btn-secondary" id="glossary-toggle-btn">? Plain-English Glossary</button>
-          <a class="btn-secondary" href="./poster.html" target="_blank" rel="noopener">Print / 1-Page Poster</a>
-          <a class="btn-primary" href="https://davrock.github.io/r1b-macro-atlas/">Drill Into R1b (Tier 2) &rarr;</a>
+        <div class="header-right-stack">
+          <div class="header-search-wrap">
+            <label for="atlas-lookup-input" class="sr-only">Find global haplogroup or SNP alias</label>
+            <input type="search" id="atlas-lookup-input" class="text-input header-search-input" placeholder="Search SNP or alias (e.g. R-M343, I1, E-V13, G-M201, O-M175) — press /" />
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn-subtle" id="share-view-btn" title="Copy a direct link to the current tab &amp; clade">Share</button>
+            <button type="button" class="btn-subtle" id="glossary-toggle-btn">Glossary</button>
+            <a class="btn-subtle" href="./poster.html" target="_blank" rel="noopener">1-Page Poster</a>
+            <a class="btn-subtle" href="https://davrock.github.io/r1b-macro-atlas/">Tier 2 R1b &rarr;</a>
+          </div>
         </div>
+      </div>
+
+      <div class="container">
+        <div id="atlas-lookup-results" class="lookup-results" hidden></div>
       </div>
 
       <div class="container" id="glossary-panel" hidden>
@@ -102,27 +108,20 @@
       </div>
 
       <div class="container">
-        <details class="overview-drawer" id="overview-drawer" open>
+        <details class="overview-drawer" id="overview-drawer">
           <summary class="overview-summary">
-            <span><strong>At a Glance:</strong> How all <strong id="ov-total">731,446</strong> SNP-tested men divide across humankind’s major haplogroups</span>
-            <span class="overview-toggle-hint">Click to collapse / expand</span>
+            <span><strong>Clade Overview</strong> &middot; How all <strong id="ov-total">731,446</strong> SNP-tested men divide across humankind’s major haplogroups</span>
+            <span class="overview-toggle-hint">Expand &darr;</span>
           </summary>
           <div class="overview-body">
-            <div class="lookup-block">
-              <div class="lookup-row">
-                <label for="atlas-lookup-input" class="lookup-label">Find a Global Haplogroup / Clade:</label>
-                <input type="search" id="atlas-lookup-input" class="text-input lookup-input" placeholder="Type any major SNP (e.g. R-M343, R-M420, I-M253, I-P215, J-M172, E-V13, G-M201, N-M231, O-M175)..." />
-                <div class="lookup-examples">
-                  <span class="muted" style="font-size:0.75rem;">Try:</span>
-                  <button type="button" class="example-chip" data-try="R-M343">R1b</button>
-                  <button type="button" class="example-chip" data-try="R-M420">R1a</button>
-                  <button type="button" class="example-chip" data-try="I-M253">I1</button>
-                  <button type="button" class="example-chip" data-try="G-M201">G2a</button>
-                  <button type="button" class="example-chip" data-try="E-V13">E-V13</button>
-                  <button type="button" class="example-chip" data-try="N-M231">N</button>
-                </div>
-              </div>
-              <div id="atlas-lookup-results" class="lookup-results" hidden></div>
+            <div class="lookup-examples" style="margin-bottom:0.2rem;">
+              <span class="muted" style="font-size:0.75rem;">Quick lineage path lookup:</span>
+              <button type="button" class="example-chip" data-try="R-M343">R1b</button>
+              <button type="button" class="example-chip" data-try="R-M420">R1a</button>
+              <button type="button" class="example-chip" data-try="I-M253">I1</button>
+              <button type="button" class="example-chip" data-try="G-M201">G2a</button>
+              <button type="button" class="example-chip" data-try="E-V13">E-V13</button>
+              <button type="button" class="example-chip" data-try="N-M231">N</button>
             </div>
 
             <div class="root-split-block">
@@ -136,14 +135,6 @@
             <div>
               <div class="mini-kicker" style="margin-bottom:0.4rem;">Top 10 Global Haplogroups (Click any card to view its normalized country profile)</div>
               <div class="branch-mini-grid" id="overview-branches"></div>
-            </div>
-
-            <div class="guide-grid">
-              <button type="button" class="guide-card" data-jump-tab="0"><span class="guide-num">Tab 1 &middot; Story</span><strong>5-Act Global Baton Handoff</strong><span>Hunters &rarr; Farmers &rarr; Steppe &rarr; Classical/Medieval waves</span></button>
-              <button type="button" class="guide-card" data-jump-tab="1"><span class="guide-num">Tab 2 &middot; Tree</span><strong>Human Y-Tree &amp; Bottlenecks</strong><span>Zoomable A-PR2921 wheel + I1 23k-yr sleeper outlier</span></button>
-              <button type="button" class="guide-card" data-jump-tab="2"><span class="guide-num">Tab 3 &middot; Ancient</span><strong>World Ancient DNA Map</strong><span>45,000 BCE &rarr; 1600 CE + 11 archaeological horizons</span></button>
-              <button type="button" class="guide-card" data-jump-tab="3"><span class="guide-num">Tab 4 &middot; World</span><strong>28-Country Heatmap &amp; Bias</strong><span>Normalized world prevalence + FTDNA kits vs. living men</span></button>
-              <button type="button" class="guide-card" data-jump-tab="4"><span class="guide-num">Tab 5 &middot; Compare</span><strong>Head-to-Head &amp; Suite</strong><span>Compare R1b vs R1a, I1 vs I2, G vs R1b + drill-down links</span></button>
             </div>
           </div>
         </details>
@@ -175,18 +166,29 @@
             </div>
             <div class="controls-inline">
               <div class="seg-control" role="group" aria-label="Chart mode">
-                <button type="button" id="ltt-metric-share" class="seg-btn active">Share of Era Growth (%)</button>
-                <button type="button" id="ltt-metric-splits" class="seg-btn">New Branches / 200y</button>
-                <button type="button" id="ltt-metric-rate" class="seg-btn">Growth Velocity (&lambda;)</button>
+                <button type="button" id="ltt-metric-share" class="seg-btn active">Share of Growth (%)</button>
+                <button type="button" id="ltt-metric-splits" class="seg-btn">New Branches</button>
+                <button type="button" id="ltt-metric-rate" class="seg-btn">Velocity (&lambda;)</button>
               </div>
-              <div class="seg-control" role="group" aria-label="Smoothing">
-                <button type="button" id="ltt-smooth-ci" class="seg-btn active">Smoothed (68% CI)</button>
-                <button type="button" id="ltt-smooth-light" class="seg-btn">Sharper Pulses</button>
-                <button type="button" id="ltt-smooth-raw" class="seg-btn">Exact Counts</button>
-              </div>
-              <label class="toggle-chip"><input type="checkbox" id="ltt-show-raw" checked /><span>Grey bars</span></label>
-              <label class="toggle-chip"><input type="checkbox" id="ltt-show-ancient" checked /><span>Ancient DNA rail</span></label>
-              <label class="toggle-chip"><input type="checkbox" id="ltt-cap-800" checked /><span>Focus 12k BCE &rarr; 800 CE</span></label>
+              <label class="toggle-chip" title="Overlay public NOAA/NGRIP paleoclimate & historical shock horizons (Younger Dryas, 4.2 ka drought, LBA collapse, 536 CE LALIA)">
+                <input type="checkbox" id="ltt-show-climate" checked />
+                <span>Paleoclimate horizons</span>
+              </label>
+              <details class="options-disclosure">
+                <summary>Display options</summary>
+                <div class="options-menu">
+                  <div class="options-group-label">Smoothing</div>
+                  <div class="seg-control seg-vertical" role="group" aria-label="Smoothing">
+                    <button type="button" id="ltt-smooth-ci" class="seg-btn active">Smoothed (68% CI)</button>
+                    <button type="button" id="ltt-smooth-light" class="seg-btn">Sharper Pulses</button>
+                    <button type="button" id="ltt-smooth-raw" class="seg-btn">Exact Counts</button>
+                  </div>
+                  <div class="options-group-label">Chart layers</div>
+                  <label class="toggle-row"><input type="checkbox" id="ltt-show-raw" checked /><span>Grey bars</span></label>
+                  <label class="toggle-row"><input type="checkbox" id="ltt-show-ancient" checked /><span>Ancient DNA rail</span></label>
+                  <label class="toggle-row"><input type="checkbox" id="ltt-cap-800" checked /><span>Focus 12k BCE &rarr; 800 CE</span></label>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -280,15 +282,11 @@
               <p class="lead"><strong id="anc-geo-count">—</strong> geocoded ancient genomes across all human Y-DNA haplogroups (+<strong id="anc-pend-count">—</strong> awaiting coordinates). Filter by archaeological culture horizon or scrub through time.</p>
             </div>
             <div class="controls-inline">
-              <div class="seg-control">
-                <button type="button" class="seg-btn active" data-map-view="world">Full World</button>
-                <button type="button" class="seg-btn" data-map-view="europe-mena">Europe &amp; MENA</button>
-                <button type="button" class="seg-btn" data-map-view="eurasia">Eurasia</button>
-                <button type="button" class="seg-btn" data-map-view="americas">Americas</button>
-                <button type="button" class="seg-btn" data-map-view="east-asia">East &amp; S. Asia</button>
-                <button type="button" class="seg-btn" data-map-view="africa-oceania">Africa &amp; Oceania</button>
-              </div>
-              <label class="toggle-chip"><input type="checkbox" id="anc-show-uncertain" checked /><span>Show basal/uncertain</span></label>
+              <label class="toggle-chip" title="Shade countries by modern normalized haplogroup prevalence behind the ancient burial dots">
+                <input type="checkbox" id="anc-show-modern" />
+                <span>Overlay modern hotspots</span>
+              </label>
+              <label class="toggle-chip"><input type="checkbox" id="anc-show-uncertain" checked /><span>Basal/uncertain calls</span></label>
             </div>
           </div>
 

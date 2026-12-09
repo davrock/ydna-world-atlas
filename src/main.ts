@@ -11,6 +11,7 @@ import {
   wireKeyboardShortcuts,
   wireShareButton,
 } from './utils/atlasTools';
+import { resolveSnpAlias, yfullUrl } from './utils/editorialAtlas';
 
 function createTooltip() {
   const tip = document.getElementById('tooltip')!;
@@ -128,6 +129,7 @@ function hydrateLookup(
   const cladeMap = new Map<string, MajorClade>(data.major_clades.map((c) => [c.clade, c]));
   let currentMatches: LookupClade[] = [];
   let activeIdx = 0;
+  let lastAliasNote: string | null = null;
 
   function findDeepestFeatured(ancestors: string[]): MajorClade {
     const chain = toRootFirst(ancestors);
@@ -150,23 +152,32 @@ function hydrateLookup(
     const nearest = findNearestAncient(path, data);
     const ancList = nearest.samples.map((s) => `<strong>${s.name}</strong> (${fmtYear(s.year_mean)}, ${s.country || 'pending'})`).join(' · ');
 
+    const aliasBadge = lastAliasNote ? `<span class="badge-neutral" style="margin-left:0.35rem;">Alias: ${lastAliasNote}</span>` : '';
     resultsEl!.innerHTML =
       picks +
       `<div class="lookup-card">
         <div class="card-head-row" style="margin:0;">
-          <div><strong>SNP Clade <code>${c.clade}</code></strong> <span class="muted">Formed ${fmtYear(c.formed_mean)} &rarr; TMRCA ${fmtYear(c.tmrca_mean)}</span></div>
-          <span class="badge-neutral">${c.testers.toLocaleString()} global kits (${((c.testers / data.meta.global_world_testers) * 100).toFixed(2)}%)</span>
+          <div><strong>Lineage Path · <code>${c.clade}</code></strong>${aliasBadge} <span class="muted">Formed ${fmtYear(c.formed_mean)} &rarr; TMRCA ${fmtYear(c.tmrca_mean)}</span></div>
+          <div style="display:flex;align-items:center;gap:0.45rem;">
+            <span class="badge-neutral">${c.testers.toLocaleString()} global kits (${((c.testers / data.meta.global_world_testers) * 100).toFixed(2)}%)</span>
+            <button type="button" class="btn-subtle" id="lookup-close-btn" style="padding:0.15rem 0.5rem;">&times;</button>
+          </div>
         </div>
-        <div class="lookup-path"><strong>Backbone Path:</strong> ${path.join(' › ')}</div>
+        <div class="lookup-path"><strong>Paternal Journey:</strong> ${path.join(' &rsaquo; ')}</div>
         <div class="small-note" style="margin:0;"><strong>Closest Ancient DNA Cousins</strong> (sharing <code>${nearest.sharedSnp}</code>): ${ancList || '—'}</div>
         <div class="lookup-actions">
           <button type="button" class="btn-primary" data-act="phylo" data-val="${c.clade}">Zoom on Global Wheel &rarr;</button>
           <button type="button" class="btn-secondary" data-act="geo" data-val="${featured.clade}">See ${featured.label} Countries &rarr;</button>
-          <button type="button" class="btn-secondary" data-act="ancient" data-val="${c.major_clade}" data-sample="${nearest.samples[0]?.code || ''}">See Ancient DNA on Map &rarr;</button>
+          <button type="button" class="btn-secondary" data-act="ancient" data-val="${c.major_clade}" data-sample="${nearest.samples[0]?.code || ''}">Ancient DNA on Map &rarr;</button>
           ${featured.deep_atlas_url ? `<a class="btn-secondary" href="${featured.deep_atlas_url}" target="_blank" rel="noopener">Open Tier 2/3 Atlas &nearr;</a>` : ''}
-          <a class="btn-ghost" href="https://discover.familytreedna.com/y-dna/${c.clade}/story" target="_blank" rel="noopener">FTDNA Discover &nearr;</a>
+          <a class="btn-subtle" href="${yfullUrl(c.clade)}" target="_blank" rel="noopener">YFull YTree &nearr;</a>
+          <a class="btn-subtle" href="https://discover.familytreedna.com/y-dna/${c.clade}/story" target="_blank" rel="noopener">FTDNA Discover &nearr;</a>
         </div>
       </div>`;
+    document.getElementById('lookup-close-btn')?.addEventListener('click', () => {
+      resultsEl!.hidden = true;
+      input!.value = '';
+    });
 
     resultsEl!.querySelectorAll<HTMLButtonElement>('.lookup-pick-btn').forEach((b) => {
       b.addEventListener('click', () => {
@@ -187,9 +198,12 @@ function hydrateLookup(
     const q = rawQ.trim();
     if (!q) {
       resultsEl!.hidden = true;
+      lastAliasNote = null;
       return;
     }
-    const ql = q.toLowerCase();
+    const resolved = resolveSnpAlias(q);
+    lastAliasNote = resolved.aliasUsed && resolved.canonical ? `${resolved.aliasUsed} → ${resolved.canonical}` : null;
+    const ql = (resolved.canonical || q).toLowerCase();
     const matches: LookupClade[] = [];
     for (const c of data.lookup.clades) if (c.clade.toLowerCase() === ql) matches.push(c);
     for (const c of data.lookup.clades) {
