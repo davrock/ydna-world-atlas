@@ -306,6 +306,7 @@ export function initLttModule(
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'pill-btn';
+    btn.style.setProperty('--chip-color', s.color);
     btn.innerHTML = `<span class="swatch" style="background:${s.color}"></span>${s.short_label} (${s.clade_count})`;
     btn.addEventListener('click', () => {
       if (s.key === 'ALL' && metricMode === 'share') {
@@ -637,7 +638,7 @@ export function initLttModule(
             .attr('width', barBounds[i].w)
             .attr('height', Math.max(0.5, y(v0) - y(v1)))
             .attr('fill', col)
-            .attr('fill-opacity', 0.9)
+            .attr('fill-opacity', 0.8)
             .attr('stroke', '#ffffff')
             .attr('stroke-width', 0.55);
         }
@@ -657,7 +658,7 @@ export function initLttModule(
         .join('path')
         .attr('d', areaGen)
         .attr('fill', (d) => data.ltt.series[d.key].color)
-        .attr('fill-opacity', 0.88)
+        .attr('fill-opacity', 0.78)
         .attr('stroke', '#ffffff')
         .attr('stroke-width', 0.65);
     }

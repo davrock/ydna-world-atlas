@@ -2261,3 +2261,783 @@ body {
   padding: 0.5rem 0.75rem;
   font-size: 0.82rem;
 }
+
+
+/* ==========================================================================
+   CALM EDITORIAL + SOFT DUSK EYE-COMFORT THEME (v3)
+   Warm archival stone paper, tinted editorial chips, flattened chrome,
+   tabular numerals, and optional Soft Dusk low-glare reading mode.
+   ========================================================================== */
+
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-alt: #f2efe9;
+  --border: #e6e2d8;
+  --border-strong: #d4cfc3;
+  --ink: #1f2933;
+  --ink-muted: #52606d;
+  --ink-faint: #7b8794;
+  --muted: #52606d;
+  --accent: #2b4c7e;
+  --accent-hover: #203a63;
+  --accent-soft: #edf2f8;
+  --warn-bg: #fdf6e7;
+  --warn-ink: #8a5308;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Tabular numerals everywhere numbers align */
+.kpi-val,
+.kpi-sub,
+.data-table td,
+.heatmap-table td,
+.compare-stat-val,
+.slider-readout strong,
+.act-dates,
+.badge-neutral,
+.badge-warn,
+.badge-accent,
+code {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Calm Warm Archival Stone Suite Bar (replaces harsh pitch-black top strip) */
+.suite-bar {
+  background: #ece8df !important;
+  color: #4a5568 !important;
+  border-bottom: 1px solid #ddd7ca !important;
+}
+
+.suite-label {
+  color: #6b7280 !important;
+  letter-spacing: 0.06em;
+}
+
+.suite-link {
+  color: #3d4852 !important;
+  border-radius: 999px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.suite-link:hover {
+  background: rgba(31, 41, 51, 0.07) !important;
+  color: #111827 !important;
+}
+
+.suite-link.active {
+  background: #ffffff !important;
+  color: #1f2933 !important;
+  box-shadow: 0 1px 3px rgba(31, 41, 51, 0.10);
+  border: 1px solid #d8d3c6;
+}
+
+.suite-sep,
+.suite-tagline {
+  color: #7c8591 !important;
+}
+
+/* Calmer Archival Cobalt buttons, tabs & sliders */
+.btn-primary {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+}
+.btn-primary:hover {
+  background: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+}
+
+.btn-secondary {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--border-strong) !important;
+}
+.btn-secondary:hover {
+  background: var(--surface-alt) !important;
+}
+
+.btn-subtle {
+  color: var(--ink-muted);
+  border-color: var(--border);
+  background: transparent;
+}
+.btn-subtle:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.site-header.editorial-header {
+  background: var(--surface);
+  border-bottom-color: var(--border);
+}
+
+.site-header.editorial-header .eyebrow {
+  color: var(--accent);
+}
+
+.site-header.editorial-header h1 {
+  color: var(--ink);
+}
+
+.site-header.editorial-header .subtitle {
+  color: var(--ink-muted);
+  max-width: 64ch;
+}
+
+.site-header.editorial-header .header-search-input {
+  background: var(--bg);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.site-header.editorial-header .header-search-input:focus {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.site-header.editorial-header .kpi-strip {
+  border-top-color: var(--border);
+  border-bottom-color: var(--border);
+}
+
+.site-header.editorial-header .kpi-card {
+  border-right-color: var(--border);
+}
+
+.site-header.editorial-header .kpi-val {
+  color: var(--ink);
+}
+
+.site-header.editorial-header .kpi-label,
+.site-header.editorial-header .kpi-sub {
+  color: var(--ink-faint);
+}
+
+.site-header.editorial-header .overview-drawer {
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+.site-header.editorial-header .overview-summary {
+  color: var(--ink-muted);
+}
+
+.site-header.editorial-header .overview-toggle-hint {
+  color: var(--accent);
+}
+
+/* Sticky Tab Bar with frosted glass backdrop & crisp bottom shadow */
+.nav-wrap {
+  background: color-mix(in srgb, var(--surface) 92%, transparent) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border) !important;
+}
+
+.tabs button[role="tab"] {
+  color: var(--ink-muted);
+}
+.tabs button[role="tab"]:hover {
+  color: var(--ink);
+}
+.tabs button[role="tab"][aria-selected="true"] {
+  color: var(--accent) !important;
+  border-bottom-color: var(--accent) !important;
+}
+
+/* Segmented Controls — calm archival cobalt instead of pitch black */
+.seg-control {
+  background: var(--surface-alt);
+  border-color: var(--border-strong);
+}
+.seg-btn {
+  color: var(--ink-muted);
+}
+.seg-btn.active {
+  background: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+/* Tinted Editorial Clade Chips — replaces the harsh wall of solid black pills! */
+.pill-btn {
+  background: var(--surface) !important;
+  color: var(--ink-muted) !important;
+  border: 1px solid var(--border) !important;
+  opacity: 0.62;
+  font-weight: 500;
+  transition: opacity 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.pill-btn:hover {
+  opacity: 0.92;
+  border-color: var(--border-strong) !important;
+  color: var(--ink) !important;
+}
+
+.pill-btn.active {
+  opacity: 1 !important;
+  background: color-mix(in srgb, var(--chip-color, var(--accent)) 13%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--chip-color, var(--accent)) 45%, var(--border)) !important;
+  color: var(--ink) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgba(31, 41, 51, 0.05);
+}
+
+/* Also soften active Ancient DNA legend pills & view buttons */
+.legend-pill,
+.mini-view-btn {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+}
+.legend-pill.active,
+.mini-view-btn.active {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border)) !important;
+  font-weight: 600;
+}
+
+/* Generous Breathing Room & Prose Line Length */
+.panel-inner {
+  gap: 1.25rem;
+}
+
+.section-head .lead,
+.small-note {
+  max-width: 68ch;
+  line-height: 1.58;
+  color: var(--ink-muted);
+}
+
+.card {
+  background: var(--surface);
+  border-color: var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: 0 1px 2px rgba(31, 41, 51, 0.035);
+}
+
+/* Frameless 5-Act Horizontal Scrubber on Tiers 1 & 2 (no box-in-a-box) */
+.story-shell {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0.15rem 0 0.25rem !important;
+  margin-bottom: 0.45rem !important;
+}
+
+.story-head {
+  margin-bottom: 0.55rem !important;
+}
+
+.act-btn {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-top: 3px solid var(--act-color, var(--border-strong)) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.act-btn:hover {
+  border-color: var(--border-strong) !important;
+  background: var(--surface-alt) !important;
+}
+
+.act-btn.active {
+  background: color-mix(in srgb, var(--act-color, var(--accent)) 8%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--act-color, var(--accent)) 45%, var(--border)) !important;
+  box-shadow: 0 2px 8px rgba(31, 41, 51, 0.06) !important;
+}
+
+.act-minibar {
+  opacity: 0.42;
+  height: 4px !important;
+  transition: opacity 0.15s ease;
+}
+
+.act-btn:hover .act-minibar,
+.act-btn.active .act-minibar {
+  opacity: 0.92;
+}
+
+.act-spotlight {
+  margin-top: 0.65rem;
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-left: 3px solid var(--act-color, var(--accent)) !important;
+  border-radius: 8px;
+}
+
+/* Collapsible Culture Horizon & Method Disclosures (replaces wall of boxes/banners) */
+.culture-disclosure,
+.method-disclosure {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.culture-summary,
+.method-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  background: var(--surface-alt);
+  user-select: none;
+}
+
+.culture-summary::-webkit-details-marker,
+.method-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.method-disclosure > summary {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.method-disclosure > summary::after {
+  content: '▾';
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.method-disclosure[open] > summary::after {
+  content: '▴';
+}
+
+.culture-disclosure-body {
+  padding: 0.85rem 1rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.method-disclosure-body {
+  padding: 0.75rem 1rem;
+  font-size: 0.84rem;
+  line-height: 1.58;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Flatten Tab 5 Comparator nested KPI boxes into a clean hairline 2x3 grid */
+.compare-card {
+  border-color: var(--border) !important;
+  background: var(--surface) !important;
+}
+
+.compare-stats {
+  gap: 0 !important;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 0.25rem 0;
+}
+
+.compare-stat {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0.55rem 0.75rem !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent) !important;
+}
+
+.compare-stat:nth-child(odd) {
+  padding-left: 0 !important;
+  border-right: 1px solid color-mix(in srgb, var(--border) 65%, transparent) !important;
+}
+
+.compare-stat:nth-last-child(-n + 2) {
+  border-bottom: none !important;
+}
+
+/* Compact Table for Tier 3 Tab 5 Holding Summary (prevents right-edge column clipping) */
+.compact-table th,
+.compact-table td {
+  padding: 0.44rem 0.45rem !important;
+  font-size: 0.79rem !important;
+  white-space: nowrap;
+}
+
+/* Calm Tab 1 Ribbon Saturation */
+#ltt-chart svg path[stroke="#ffffff"],
+#ltt-chart svg path[fill]:not([fill="none"]) {
+  transition: opacity 0.15s ease;
+}
+
+/* Options Disclosure Popover theme tokens */
+.options-disclosure > summary {
+  background: var(--surface);
+  color: var(--ink-muted);
+  border-color: var(--border-strong);
+}
+
+.options-disclosure[open] > summary {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.options-menu {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.toggle-row,
+.toggle-chip {
+  color: var(--ink-muted);
+}
+
+.toggle-chip {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+/* ==========================================================================
+   SOFT DUSK MODE (html[data-theme="dusk"]) — Low-glare warm charcoal reading
+   ========================================================================== */
+
+html[data-theme="dusk"] {
+  color-scheme: dark;
+  --bg: #16181d;
+  --surface: #1e2128;
+  --surface-alt: #252932;
+  --border: #2e333e;
+  --border-strong: #3e4554;
+  --ink: #e6e2da;
+  --ink-muted: #a6a39b;
+  --ink-faint: #84817a;
+  --muted: #a6a39b;
+  --accent: #7ea8e6;
+  --accent-hover: #9bc0f4;
+  --accent-soft: #222c3d;
+  --warn-bg: #2c2416;
+  --warn-ink: #f3c979;
+}
+
+html[data-theme="dusk"] .suite-bar {
+  background: #111317 !important;
+  border-bottom-color: #262a34 !important;
+  color: #9ca3af !important;
+}
+
+html[data-theme="dusk"] .suite-link {
+  color: #b7b4ac !important;
+}
+
+html[data-theme="dusk"] .suite-link:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #f3f1ec !important;
+}
+
+html[data-theme="dusk"] .suite-link.active {
+  background: #252932 !important;
+  color: #f3f1ec !important;
+  border-color: #3a404e !important;
+  box-shadow: none;
+}
+
+html[data-theme="dusk"] .btn-primary {
+  background: #3b639e !important;
+  border-color: #3b639e !important;
+  color: #ffffff !important;
+}
+html[data-theme="dusk"] .btn-primary:hover {
+  background: #4b74b2 !important;
+}
+
+html[data-theme="dusk"] .seg-btn.active {
+  background: #3b639e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dusk"] a {
+  color: #8ab4f8;
+}
+
+html[data-theme="dusk"] code {
+  background: #282c36;
+  color: #e6e2da;
+}
+
+html[data-theme="dusk"] .select-input,
+html[data-theme="dusk"] .text-input,
+html[data-theme="dusk"] .paste-input {
+  background: #181b21;
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dusk"] .badge-neutral {
+  background: #262a34;
+  color: #c2bfb7;
+  border-color: #383e4c;
+}
+
+html[data-theme="dusk"] .badge-warn {
+  background: #332714;
+  color: #f4c974;
+  border-color: #5c4520;
+}
+
+html[data-theme="dusk"] .badge-accent {
+  background: #351d20;
+  color: #f5a0a6;
+  border-color: #5e2e34;
+}
+
+html[data-theme="dusk"] .data-table th {
+  background: #232730;
+  color: var(--ink-muted);
+  border-bottom-color: var(--border-strong);
+}
+
+html[data-theme="dusk"] .data-table td {
+  border-bottom-color: var(--border);
+  color: var(--ink);
+}
+
+html[data-theme="dusk"] .data-table tr.clickable:hover,
+html[data-theme="dusk"] .data-table tbody tr:hover {
+  background: #262b35;
+}
+
+html[data-theme="dusk"] .glossary-card,
+html[data-theme="dusk"] .lookup-card,
+html[data-theme="dusk"] .inspector-box,
+html[data-theme="dusk"] .errata-card {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+html[data-theme="dusk"] .errata-card {
+  background: #292215;
+  border-color: #554220;
+}
+
+html[data-theme="dusk"] .phylo-breadcrumb {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+html[data-theme="dusk"] .crumb-btn,
+html[data-theme="dusk"] .btn-ghost {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dusk"] .map-stage {
+  background: #17202b !important;
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dusk"] .map-zoom-controls button,
+html[data-theme="dusk"] .map-zoom-hint {
+  background: rgba(30, 33, 40, 0.92);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dusk"] .heatmap-table th {
+  background: #232730;
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+html[data-theme="dusk"] .heatmap-table td {
+  border-color: var(--border);
+}
+
+html[data-theme="dusk"] .culture-card {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+html[data-theme="dusk"] .site-footer {
+  background: #13151a;
+  border-top-color: var(--border);
+  color: var(--ink-muted);
+}
+
+/* Soft Dusk SVG Chart Readability Overrides */
+html[data-theme="dusk"] svg .tick text,
+html[data-theme="dusk"] svg text[fill="#0f172a"],
+html[data-theme="dusk"] svg text[fill="#1e293b"],
+html[data-theme="dusk"] svg text[fill="#334155"],
+html[data-theme="dusk"] svg text[fill="#475569"],
+html[data-theme="dusk"] svg text[fill="#64748b"] {
+  fill: #cfc9be !important;
+}
+
+html[data-theme="dusk"] svg line[stroke="#e2e8f0"],
+html[data-theme="dusk"] svg line[stroke="#cbd5e1"],
+html[data-theme="dusk"] svg path.domain {
+  stroke: #343a47 !important;
+}
+
+html[data-theme="dusk"] svg text[stroke="rgba(255,255,255,0.88)"],
+html[data-theme="dusk"] svg text[stroke="#ffffff"] {
+  stroke: rgba(22, 24, 29, 0.88) !important;
+}
+
+html[data-theme="dusk"] #anc-map svg path[fill="#f1f5f9"],
+html[data-theme="dusk"] #anc-map svg path[fill="#e8e4dc"],
+html[data-theme="dusk"] #anc-map svg path[fill="#f4f1ea"],
+html[data-theme="dusk"] #anc-map svg path[fill="#eef2f6"],
+html[data-theme="dusk"] #anc-map svg path[fill="#e2e8f0"] {
+  fill: #272d38 !important;
+  stroke: #3b4252 !important;
+}
+
+html[data-theme="dusk"] #ltt-chart svg path[stroke="#0f172a"] {
+  stroke: #e6e2da !important;
+}
+
+html[data-theme="dusk"] #ltt-chart svg rect[fill="#cbd5e1"] {
+  fill: #3e4656 !important;
+}
+
+html[data-theme="dusk"] #str-conv-matrix svg rect[stroke="#ffffff"] {
+  stroke: #1e2128 !important;
+}
+
+
+/* ===== v3.1 MICRO-POLISH: .tier-bar archival stone, nowrap header actions, Dusk SVG & STR Matrix ===== */
+
+.tier-bar {
+  background: #ece8df !important;
+  color: #4a5568 !important;
+  border-bottom: 1px solid #ddd7ca !important;
+}
+
+.tier-bar span[style*="color:#94a3b8"] {
+  color: #6b7280 !important;
+}
+
+.tier-link {
+  color: #3d4852 !important;
+  border-radius: 999px;
+  padding: 0.16rem 0.52rem;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.tier-link:hover {
+  background: rgba(31, 41, 51, 0.07) !important;
+  color: #111827 !important;
+  text-decoration: none;
+}
+
+.tier-current {
+  background: #ffffff !important;
+  color: #1f2933 !important;
+  border: 1px solid #d5cfc1 !important;
+  box-shadow: 0 1px 2px rgba(31, 41, 51, 0.08);
+}
+
+.tier-sep {
+  color: #8c95a1 !important;
+}
+
+.btn-subtle {
+  padding: 0.27rem 0.56rem !important;
+  white-space: nowrap;
+}
+
+@media (min-width: 901px) {
+  .header-actions {
+    flex-wrap: nowrap !important;
+  }
+}
+
+/* Soft Dusk .tier-bar */
+html[data-theme="dusk"] .tier-bar {
+  background: #111317 !important;
+  border-bottom-color: #262a34 !important;
+  color: #9ca3af !important;
+}
+
+html[data-theme="dusk"] .tier-bar span[style*="color:#94a3b8"] {
+  color: #848996 !important;
+}
+
+html[data-theme="dusk"] .tier-link {
+  color: #b7b4ac !important;
+}
+
+html[data-theme="dusk"] .tier-link:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f3f1ec !important;
+}
+
+html[data-theme="dusk"] .tier-current {
+  background: #252932 !important;
+  color: #f3f1ec !important;
+  border-color: #3a404e !important;
+  box-shadow: none;
+}
+
+/* Case-insensitive SVG Dusk curve & label overrides */
+html[data-theme="dusk"] #ltt-chart svg path[stroke="#0f172a" i],
+html[data-theme="dusk"] #ltt-chart svg path[stroke="#111827" i],
+html[data-theme="dusk"] #ltt-chart svg path[stroke="#1e293b" i] {
+  stroke: #e6e2da !important;
+}
+
+html[data-theme="dusk"] #ltt-chart svg path[fill="#0f172a" i] {
+  fill: #e6e2da !important;
+}
+
+/* Soft Dusk velvet dark tiles for Tier 3 Tab 5 STR Convergence Matrix */
+html[data-theme="dusk"] #str-conv-matrix svg rect[fill="#fde8e8" i] {
+  fill: #3d1f24 !important;
+  stroke: #7a3b44 !important;
+}
+html[data-theme="dusk"] #str-conv-matrix svg rect[fill="#fef3c7" i] {
+  fill: #3a2d14 !important;
+  stroke: #755b26 !important;
+}
+html[data-theme="dusk"] #str-conv-matrix svg rect[fill="#ebf2fa" i] {
+  fill: #1f2b3d !important;
+  stroke: #33455e !important;
+}
+html[data-theme="dusk"] #str-conv-matrix svg rect[fill="#f7f5f0" i] {
+  fill: #242831 !important;
+  stroke: #323744 !important;
+}
+html[data-theme="dusk"] #str-conv-matrix svg rect[fill="#f1f5f9" i] {
+  fill: #1a1d24 !important;
+  stroke: #2c313d !important;
+}
+html[data-theme="dusk"] #str-conv-matrix svg text[fill="#9b1c1c" i] {
+  fill: #fca5a5 !important;
+}
+html[data-theme="dusk"] #str-conv-matrix svg text[fill="#92400e" i] {
+  fill: #fcd34d !important;
+}
+html[data-theme="dusk"] #str-conv-matrix svg text[fill="#1e3a5f" i] {
+  fill: #93c5fd !important;
+}
+html[data-theme="dusk"] #str-conv-matrix svg text[fill="#52606d" i] {
+  fill: #b4b0a8 !important;
+}

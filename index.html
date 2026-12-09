@@ -51,6 +51,7 @@
             <input type="search" id="atlas-lookup-input" class="text-input header-search-input" placeholder="Search SNP or alias (e.g. R-M343, I1, E-V13, G-M201, O-M175) — press /" />
           </div>
           <div class="header-actions">
+            <button type="button" class="btn-subtle" id="theme-toggle-btn" title="Switch to Soft Dusk low-glare reading theme">&#9680; Dusk</button>
             <button type="button" class="btn-subtle" id="share-view-btn" title="Copy a direct link to the current tab &amp; clade">Share</button>
             <button type="button" class="btn-subtle" id="glossary-toggle-btn">Glossary</button>
             <a class="btn-subtle" href="./poster.html" target="_blank" rel="noopener">1-Page Poster</a>
@@ -305,13 +306,15 @@
             </div>
           </div>
 
-          <div class="card">
-            <div class="chart-title-row">
-              <h3>Archaeological Culture Horizons (Click any horizon to filter map &amp; catalog)</h3>
-              <span class="badge-neutral">Stacked bars reveal the exact haplogroup turnover from Hunters &rarr; Neolithic Farmers &rarr; Steppe &rarr; Vikings</span>
+          <details class="culture-disclosure">
+            <summary class="culture-summary">
+              <span><strong>Filter by Archaeological Culture Horizon</strong> &middot; 11 horizons from Paleolithic Hunters &rarr; Neolithic Farmers &rarr; Steppe &rarr; Vikings</span>
+              <span class="overview-toggle-hint">Expand &darr;</span>
+            </summary>
+            <div class="culture-disclosure-body">
+              <div id="anc-culture-grid" class="culture-grid"></div>
             </div>
-            <div id="anc-culture-grid" class="culture-grid"></div>
-          </div>
+          </details>
 
           <div class="map-layout">
             <div class="card">

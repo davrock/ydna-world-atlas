@@ -546,3 +546,38 @@ export function normalizeCountryKey(name: string): string {
   if (n === 'bosnia and herz.') return 'bosnia and herzegovina';
   return n;
 }
+
+const THEME_STORAGE_KEY = 'ydna-atlas-theme';
+
+export function initThemeToggle(btnId = 'theme-toggle-btn'): void {
+  const root = document.documentElement;
+  const apply = (mode: 'light' | 'dusk') => {
+    if (mode === 'dusk') root.setAttribute('data-theme', 'dusk');
+    else root.removeAttribute('data-theme');
+    const btn = document.getElementById(btnId);
+    if (btn) {
+      btn.textContent = mode === 'dusk' ? '☀ Paper' : '◐ Dusk';
+      btn.setAttribute('aria-pressed', String(mode === 'dusk'));
+      btn.setAttribute(
+        'title',
+        mode === 'dusk' ? 'Switch to Warm Paper daytime theme' : 'Switch to Soft Dusk low-glare reading theme',
+      );
+    }
+  };
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    saved = null;
+  }
+  apply(saved === 'dusk' ? 'dusk' : 'light');
+  document.getElementById(btnId)?.addEventListener('click', () => {
+    const next: 'light' | 'dusk' = root.getAttribute('data-theme') === 'dusk' ? 'light' : 'dusk';
+    apply(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // ignore storage quota / private mode
+    }
+  });
+}

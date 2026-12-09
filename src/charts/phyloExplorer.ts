@@ -223,8 +223,16 @@ export function initPhyloExplorerModule(
       .data(visible)
       .join('path')
       .attr('d', arc)
-      .attr('fill', (d) => getFill(d.data))
-      .attr('fill-opacity', (d) => Math.max(0.55, 0.96 - (d.depth - focusNode.depth - 1) * 0.06))
+      .attr('fill', (d) => {
+        const base = getFill(d.data);
+        if (colorMode === 'branch' && (base === '#475569' || base === '#64748b')) {
+          const rel = Math.min(5, Math.max(0, d.depth - focusNode.depth - 1));
+          const steps = ['#9aa5b1', '#8795a4', '#758496', '#64748b', '#52606d', '#3e4c59'];
+          return steps[rel];
+        }
+        return base;
+      })
+      .attr('fill-opacity', (d) => Math.max(0.62, 0.94 - (d.depth - focusNode.depth - 1) * 0.05))
       .attr('stroke', '#ffffff')
       .attr('stroke-width', 0.8)
       .style('cursor', 'pointer')
