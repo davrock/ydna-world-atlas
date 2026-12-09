@@ -272,15 +272,30 @@ export function initAncientMapModule(
     highlightedCode = a.code;
     const range = a.year_upper !== null && a.year_lower !== null ? `${fmtYear(a.year_upper)} – ${fmtYear(a.year_lower)}` : fmtYear(a.year_mean);
     const cit = getAncientCitation(a);
+    const mtHtml = a.mtdna
+      ? `<dt>Maternal mtDNA</dt><dd><span class="badge-neutral" style="background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe;font-family:var(--font-mono);font-weight:700;">${a.mtdna}</span> <span class="muted" style="font-size:0.75rem;">(AADR v66.p1)</span></dd>`
+      : '';
+    const dateBadge =
+      a.date_method === 'Direct 14C'
+        ? `<span class="badge-neutral" style="background:#dcfce7;color:#166534;border-color:#86efac;">Direct ¹⁴C</span>`
+        : a.date_method === 'Context'
+          ? `<span class="badge-neutral">Context date</span>`
+          : '';
+    const covHtml = a.cov !== undefined ? ` <span class="badge-neutral">${a.cov}&times; cov</span>` : '';
+    const c14Row = a.c14_date
+      ? `<dt>Radiocarbon Lab</dt><dd><code style="font-size:0.76rem;">${a.c14_date}</code></dd>`
+      : '';
     detailEl.innerHTML = `
       <h3>${a.name} <code>(${a.code})</code></h3>
       <dl class="detail-kv">
         <dt>Terminal SNP</dt>
-        <dd><span class="clade-tag"><span class="legend-dot" style="background:${a.bucketColor}"></span>${a.haplogroup}</span> ${a.uncertain_placement ? '<span class="badge-warn">basal/uncertain</span>' : '<span class="badge-neutral">confirmed</span>'}</dd>
+        <dd><span class="clade-tag"><span class="legend-dot" style="background:${a.bucketColor}"></span>${a.haplogroup}</span> ${a.uncertain_placement ? '<span class="badge-warn">basal/uncertain</span>' : '<span class="badge-neutral">confirmed</span>'}${covHtml}</dd>
         <dt>Major Group</dt>
         <dd>${a.bucketLabel}</dd>
+        ${mtHtml}
         <dt>Date Range</dt>
-        <dd><strong>${fmtYear(a.year_mean)}</strong> (${range})</dd>
+        <dd><strong>${fmtYear(a.year_mean)}</strong> (${range}) ${dateBadge}</dd>
+        ${c14Row}
         <dt>Site / Country</dt>
         <dd>${a.site || '—'}, ${a.country || '—'}</dd>
         <dt>Culture / Era</dt>
@@ -309,7 +324,9 @@ export function initAncientMapModule(
         a.bucketLabel.toLowerCase().includes(q) ||
         (a.country || '').toLowerCase().includes(q) ||
         (a.culture || '').toLowerCase().includes(q) ||
-        (a.site || '').toLowerCase().includes(q)
+        (a.site || '').toLowerCase().includes(q) ||
+        (a.pub || '').toLowerCase().includes(q) ||
+        (a.mtdna || '').toLowerCase().includes(q)
       );
     });
     const geoBody = document.querySelector('#anc-geo-table tbody')!;
