@@ -432,5 +432,15 @@ async function boot() {
 boot().catch((err) => {
   console.error(err);
   const main = document.querySelector('main');
-  if (main) main.innerHTML = `<div class="card"><h2>Unable to load World Y-DNA Atlas</h2><p class="muted">${String(err)}</p></div>`;
+  if (main) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const heading = document.createElement('h2');
+    heading.textContent = 'Unable to load World Y-DNA Atlas';
+    const message = document.createElement('p');
+    message.className = 'muted';
+    message.textContent = String(err);
+    card.append(heading, message);
+    main.replaceChildren(card);
+  }
 });
