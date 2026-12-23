@@ -1,5 +1,6 @@
 /**
- * Shared public-dataset & editorial helpers across the 3-Tier Y-DNA Atlas Suite:
+ * SHARED ACROSS ALL FOUR ATLASES. Canonical copy: ydna-world-atlas. Run scripts/sync_suite.sh after editing.
+ * Shared public-dataset & editorial helpers across the Y-DNA Atlas Suite:
  * 1. Public ISOGG / YFull / academic SNP Alias Resolver (125+ major synonyms)
  * 2. Public NOAA / NGRIP Paleoclimate & Historical Shock Horizons for LTT timelines
  * 3. Public Harvard Reich Lab AADR v66.p1 (June 2026) & peer-reviewed paper citations/DOIs
@@ -270,7 +271,9 @@ export function resolveSnpAlias(raw: string): { canonical: string | null; aliasU
   const clean = raw.trim().toLowerCase().replace(/^[a-z]-/, '');
   if (!clean) return { canonical: null, aliasUsed: null };
   const hit = SNP_ALIASES[clean];
-  if (!hit) return { canonical: null, aliasUsed: null };
+  // "J-L2" is a J branch, not the R-L2 alias: an explicit haplogroup letter must agree.
+  const typedLetter = /^([a-z])-/i.exec(raw.trim())?.[1].toUpperCase();
+  if (!hit || (typedLetter && !hit.startsWith(typedLetter))) return { canonical: null, aliasUsed: null };
   const alreadySame = hit.toLowerCase() === raw.trim().toLowerCase() || hit.toLowerCase().endsWith(`-${clean}`);
   return { canonical: hit, aliasUsed: alreadySame ? null : raw.trim().toUpperCase() };
 }

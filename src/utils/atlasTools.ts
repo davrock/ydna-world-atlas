@@ -1,9 +1,8 @@
 /**
- * Shared navigation & citation utilities for the 3-Tier Y-DNA Atlas Suite:
- *  - URL deep-link sync (?tab=...&clade=...) + 1-click Copy Share Link
- *  - Keyboard shortcuts (/ to search SNPs, Esc to close drawers)
- *  - Academic / forum citation copy button crediting FTDNA Discover
+ * SHARED ACROSS ALL FOUR ATLASES. Canonical copy: ydna-world-atlas. Run scripts/sync_suite.sh after editing.
+ * URL state with working Back/Forward, copy-to-clipboard, keyboard shortcuts and citations.
  */
+import { buildQuery, parseUrlState, type UrlState } from './lineage';
 
 let toastTimer: number | null = null;
 
@@ -36,44 +35,46 @@ export async function copyText(text: string, toastMsg: string): Promise<void> {
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    document.execCommand('copy');
+    const ok = document.execCommand('copy');
     document.body.removeChild(ta);
-    showToast(toastMsg);
+    showToast(ok ? toastMsg : 'Copy was blocked. Please copy the address bar instead.');
   }
 }
 
-export interface UrlState {
-  tab: string | null;
-  clade: string | null;
-}
-
 export function readUrlState(): UrlState {
-  const params = new URLSearchParams(window.location.search);
-  return {
-    tab: params.get('tab'),
-    clade: params.get('clade'),
-  };
+  return parseUrlState(window.location.search, window.location.hash);
 }
 
-export function syncUrlState(tab: string, clade?: string | null): void {
+// Until the page has finished restoring its link, and while Back/Forward is being applied, never add history entries.
+let recordHistory = false;
+
+export function syncUrlState(tab: string | null, clade?: string | null): void {
+  const next = window.location.pathname + buildQuery(tab, clade || null);
+  if (next === window.location.pathname + window.location.search && !window.location.hash) return;
   try {
-    const url = new URL(window.location.href);
-    url.searchParams.set('tab', tab);
-    if (clade) url.searchParams.set('clade', clade);
-    else url.searchParams.delete('clade');
-    window.history.replaceState(null, '', url.toString());
+    if (recordHistory) window.history.pushState(null, '', next);
+    else window.history.replaceState(null, '', next);
   } catch {
     // Ignore history API errors in restricted contexts
   }
 }
 
-export function wireShareButton(btnId: string, getState: () => { tab: string; clade?: string | null }): void {
-  const btn = document.getElementById(btnId);
-  if (!btn) return;
-  btn.addEventListener('click', () => {
-    const st = getState();
-    syncUrlState(st.tab, st.clade);
-    void copyText(window.location.href, 'Direct link copied to clipboard!');
+/** Call once after the initial link has been applied. `apply` must restore the view for a given state. */
+export function enableHistory(apply: (state: UrlState) => void): void {
+  recordHistory = true;
+  window.addEventListener('popstate', () => {
+    recordHistory = false;
+    try {
+      apply(readUrlState());
+    } finally {
+      recordHistory = true;
+    }
+  });
+}
+
+export function wireShareButton(btnId: string): void {
+  document.getElementById(btnId)?.addEventListener('click', () => {
+    void copyText(window.location.href, 'Link to this view copied');
   });
 }
 
@@ -85,18 +86,12 @@ export function wireKeyboardShortcuts(): void {
       const input = document.getElementById('atlas-lookup-input') as HTMLInputElement | null;
       if (input) {
         ev.preventDefault();
-        const drawer = document.getElementById('overview-drawer') as HTMLDetailsElement | null;
-        if (drawer) drawer.open = true;
         input.focus();
         input.select();
       }
     } else if (ev.key === 'Escape') {
       const glossary = document.getElementById('glossary-panel');
-      if (glossary && !glossary.hidden) glossary.hidden = true;
-      const results = document.getElementById('atlas-lookup-results');
-      if (results && !results.hidden && document.activeElement?.id === 'atlas-lookup-input') {
-        results.hidden = true;
-      }
+      if (glossary) glossary.hidden = true;
     }
   });
 }
