@@ -1,17 +1,19 @@
-import type { AncientSample, AtlasData, LookupClade, MajorClade } from './types';
+import type { AtlasData, LookupClade, MajorClade } from './types';
 import { fmtYear, initLttModule } from './charts/ltt';
 import { initPhyloExplorerModule } from './charts/phyloExplorer';
-import { initAncientMapModule } from './charts/ancientMap';
 import { initGeoExplorerModule } from './charts/geoExplorer';
 import { initCladeCompareModule } from './charts/cladeCompare';
 import {
+  enableHistory,
   mountCiteButton,
   readUrlState,
   syncUrlState,
   wireKeyboardShortcuts,
   wireShareButton,
 } from './utils/atlasTools';
-import { initThemeToggle, resolveSnpAlias, yfullUrl } from './utils/editorialAtlas';
+import { initThemeToggle } from './utils/editorialAtlas';
+import { findNearestBurials, orientRootFirst, type UrlState } from './utils/lineage';
+import { initCladeSearch, mountSuiteNav, setSuiteClade, type CladeCardModel, type CladeSearch } from './utils/suite';
 
 function createTooltip() {
   const tip = document.getElementById('tooltip')!;
@@ -39,11 +41,6 @@ function createTooltip() {
     tip.hidden = true;
   }
   return { showTip, showTipAtEl, hideTip };
-}
-
-function toRootFirst(ancestors: string[]): string[] {
-  if (ancestors.length > 1 && ancestors[ancestors.length - 1] === 'A-PR2921') return [...ancestors].reverse();
-  return [...ancestors];
 }
 
 function hydrateSummary(data: AtlasData) {
@@ -89,140 +86,65 @@ function hydrateKpiTips(showTip: (ev: MouseEvent, html: string) => void, showTip
   });
 }
 
-function findNearestAncient(ancestors: string[], data: AtlasData): { sharedSnp: string; samples: AncientSample[] } {
-  const allAnc = [...data.ancient.geocoded, ...data.ancient.pending_coords];
-  const ancSet = new Set(ancestors);
-  let bestDepth = -1;
-  let bestSnp = 'A-PR2921';
-  const scored: { sample: AncientSample; depth: number }[] = [];
-  for (const s of allAnc) {
-    const chain = toRootFirst(s.ancestors);
-    let dIdx = -1;
-    let dSnp = 'A-PR2921';
-    for (let i = 0; i < chain.length; i++) {
-      if (ancSet.has(chain[i])) {
-        dIdx = i;
-        dSnp = chain[i];
-      }
-    }
-    if (dIdx >= 0) {
-      scored.push({ sample: s, depth: dIdx });
-      if (dIdx > bestDepth) {
-        bestDepth = dIdx;
-        bestSnp = dSnp;
-      }
-    }
-  }
-  return {
-    sharedSnp: bestSnp,
-    samples: scored.filter((x) => x.depth === bestDepth).map((x) => x.sample).sort((a, b) => (a.year_mean ?? 9999) - (b.year_mean ?? 9999)).slice(0, 4),
-  };
-}
-
-function hydrateLookup(
+function createLookup(
   data: AtlasData,
-  actions: { jumpPhyloClade: (k: string) => void; jumpGeoClade: (k: string) => void; jumpAncientClade: (b: string | null, s?: string) => void },
-) {
-  const input = document.getElementById('atlas-lookup-input') as HTMLInputElement | null;
-  const resultsEl = document.getElementById('atlas-lookup-results');
-  if (!input || !resultsEl) return;
-  const cladeMap = new Map<string, MajorClade>(data.major_clades.map((c) => [c.clade, c]));
-  let currentMatches: LookupClade[] = [];
-  let activeIdx = 0;
-  let lastAliasNote: string | null = null;
+  burialsReady: () => boolean,
+  actions: {
+    jumpPhyloClade: (cladeKey: string) => void;
+    jumpGeoClade: (cladeKey: string) => void;
+    jumpAncientClade: (bucketKey: string | null, sampleCode?: string) => void;
+  },
+): CladeSearch {
+  const major = new Map<string, MajorClade>(data.major_clades.map((c) => [c.clade, c]));
+  const paths = new Map(data.lookup.clades.map((c) => [c.clade, orientRootFirst(c.ancestors, c.clade)]));
 
-  function findDeepestFeatured(ancestors: string[]): MajorClade {
-    const chain = toRootFirst(ancestors);
-    for (let i = chain.length - 1; i >= 0; i--) {
-      const f = cladeMap.get(chain[i]);
+  function featuredFor(path: string[]): MajorClade {
+    for (let i = path.length - 1; i >= 0; i--) {
+      const f = major.get(path[i]);
       if (f) return f;
     }
-    return cladeMap.get('A-PR2921')!;
+    return major.get('A-PR2921')!;
   }
 
-  function renderSelected() {
-    if (currentMatches.length === 0) {
-      resultsEl!.innerHTML = '<p class="muted" style="margin:0;">No matching World Y-DNA SNP found. Try <code>R-M343</code>, <code>R-M420</code>, <code>I-M253</code>, <code>I-P215</code>, <code>J-M172</code>, <code>E-V13</code>, <code>G-M201</code>, <code>N-M231</code>, or <code>O-M175</code>.</p>';
-      return;
-    }
-    const picks = currentMatches.length > 1 ? `<div class="lookup-picks">${currentMatches.map((c, i) => `<button type="button" class="lookup-pick-btn ${i === activeIdx ? 'active' : ''}" data-pick="${i}">${c.clade} (${c.testers.toLocaleString()})</button>`).join('')}</div>` : '';
-    const c = currentMatches[activeIdx];
-    const path = toRootFirst(c.ancestors);
-    const featured = findDeepestFeatured(path);
-    const nearest = findNearestAncient(path, data);
-    const ancList = nearest.samples.map((s) => `<strong>${s.name}</strong> (${fmtYear(s.year_mean)}, ${s.country || 'pending'})`).join(' · ');
-
-    const aliasBadge = lastAliasNote ? `<span class="badge-neutral" style="margin-left:0.35rem;">Alias: ${lastAliasNote}</span>` : '';
-    resultsEl!.innerHTML =
-      picks +
-      `<div class="lookup-card">
-        <div class="card-head-row" style="margin:0;">
-          <div><strong>Lineage Path · <code>${c.clade}</code></strong>${aliasBadge} <span class="muted">Formed ${fmtYear(c.formed_mean)} &rarr; TMRCA ${fmtYear(c.tmrca_mean)}</span></div>
-          <div style="display:flex;align-items:center;gap:0.45rem;">
-            <span class="badge-neutral">${c.testers.toLocaleString()} global kits (${((c.testers / data.meta.global_world_testers) * 100).toFixed(2)}%)</span>
-            <button type="button" class="btn-subtle" id="lookup-close-btn" style="padding:0.15rem 0.5rem;">&times;</button>
-          </div>
-        </div>
-        <div class="lookup-path"><strong>Paternal Journey:</strong> ${path.join(' &rsaquo; ')}</div>
-        <div class="small-note" style="margin:0;"><strong>Closest Ancient DNA Cousins</strong> (sharing <code>${nearest.sharedSnp}</code>): ${ancList || '—'}</div>
-        <div class="lookup-actions">
-          <button type="button" class="btn-primary" data-act="phylo" data-val="${c.clade}">Zoom on Global Wheel &rarr;</button>
-          <button type="button" class="btn-secondary" data-act="geo" data-val="${featured.clade}">See ${featured.label} Countries &rarr;</button>
-          <button type="button" class="btn-secondary" data-act="ancient" data-val="${c.major_clade}" data-sample="${nearest.samples[0]?.code || ''}">Ancient DNA on Map &rarr;</button>
-          ${featured.deep_atlas_url ? `<a class="btn-secondary" href="${featured.deep_atlas_url}" target="_blank" rel="noopener">Open Tier 2/3 Atlas &nearr;</a>` : ''}
-          <a class="btn-subtle" href="${yfullUrl(c.clade)}" target="_blank" rel="noopener">YFull YTree &nearr;</a>
-          <a class="btn-subtle" href="https://discover.familytreedna.com/y-dna/${c.clade}/story" target="_blank" rel="noopener">FTDNA Discover &nearr;</a>
-        </div>
-      </div>`;
-    document.getElementById('lookup-close-btn')?.addEventListener('click', () => {
-      resultsEl!.hidden = true;
-      input!.value = '';
-    });
-
-    resultsEl!.querySelectorAll<HTMLButtonElement>('.lookup-pick-btn').forEach((b) => {
-      b.addEventListener('click', () => {
-        activeIdx = Number(b.dataset.pick);
-        renderSelected();
-      });
-    });
-    resultsEl!.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (b.dataset.act === 'phylo') actions.jumpPhyloClade(b.dataset.val || '');
-        else if (b.dataset.act === 'geo') actions.jumpGeoClade(b.dataset.val || '');
-        else if (b.dataset.act === 'ancient') actions.jumpAncientClade(b.dataset.val || null, b.dataset.sample || undefined);
-      });
-    });
+  function model(c: LookupClade): CladeCardModel {
+    const path = orientRootFirst(c.ancestors, c.clade);
+    const featured = featuredFor(path);
+    const nearest = burialsReady()
+      ? findNearestBurials(path, [...data.ancient.geocoded, ...data.ancient.pending_coords], (k) => paths.get(k))
+      : undefined;
+    const rows = [...featured.countries]
+      .filter((r) => r.count > 0 && r.prevalence_pct !== null)
+      .sort((a, b) => (b.prevalence_pct ?? 0) - (a.prevalence_pct ?? 0))
+      .slice(0, 5)
+      .map((r) => ({ country: r.country, pct: r.prevalence_pct ?? 0, count: r.count }));
+    return {
+      clade: c.clade,
+      title: c.clade === featured.clade && featured.label !== c.clade ? `${featured.label} (${c.clade})` : c.clade,
+      region: c.clade === featured.clade ? featured.region_tag : `Within ${featured.label}`,
+      formed: c.formed_mean,
+      tmrca: c.tmrca_mean,
+      testers: c.testers,
+      testersLabel: 'Men tested (FTDNA)',
+      extraStat: { value: `${((c.testers / data.meta.global_world_testers) * 100).toFixed(2)}%`, label: 'Share of FTDNA testers' },
+      path,
+      nearest,
+      countries: { of: featured.clade, rows },
+      actions: [
+        { label: 'Show on the family tree', run: () => actions.jumpPhyloClade(c.clade) },
+        { label: `Compare countries (${featured.clade})`, run: () => actions.jumpGeoClade(featured.clade) },
+        { label: 'Show burials on the map', run: () => actions.jumpAncientClade(c.major_clade, nearest?.samples[0]?.code) },
+      ],
+    };
   }
 
-  function runSearch(rawQ: string) {
-    const q = rawQ.trim();
-    if (!q) {
-      resultsEl!.hidden = true;
-      lastAliasNote = null;
-      return;
-    }
-    const resolved = resolveSnpAlias(q);
-    lastAliasNote = resolved.aliasUsed && resolved.canonical ? `${resolved.aliasUsed} → ${resolved.canonical}` : null;
-    const ql = (resolved.canonical || q).toLowerCase();
-    const matches: LookupClade[] = [];
-    for (const c of data.lookup.clades) if (c.clade.toLowerCase() === ql) matches.push(c);
-    for (const c of data.lookup.clades) {
-      if (matches.length >= 12) break;
-      if (matches.includes(c)) continue;
-      if (c.clade.toLowerCase().includes(ql)) matches.push(c);
-    }
-    currentMatches = matches;
-    activeIdx = 0;
-    resultsEl!.hidden = false;
-    renderSelected();
-  }
-
-  input.addEventListener('input', () => runSearch(input.value));
-  document.querySelectorAll<HTMLButtonElement>('.example-chip[data-try]').forEach((b) => {
-    b.addEventListener('click', () => {
-      input.value = b.dataset.try || '';
-      runSearch(input.value);
-    });
+  return initCladeSearch({
+    current: 'world',
+    clades: data.lookup.clades,
+    testersOf: (c) => c.testers,
+    model,
+    scope: 'It covers the larger branches worldwide; smaller ones are grouped under their parent.',
+    examples: ['R-M343', 'R-M420', 'I-M253', 'J-M172'],
+    surprise: ['R-M222', 'R-L21', 'I-M253', 'I-M223', 'E-V13', 'G-M201', 'J-M172', 'Q-M3', 'N-M231', 'O-M175', 'R-Z93', 'T-M184', 'H-L901', 'R-U152'],
   });
 }
 
@@ -309,117 +231,133 @@ function setupTabs(onTabActivate: (panelId: string) => void) {
   return { activate };
 }
 
+type AncientModule = ReturnType<typeof import('./charts/ancientMap').initAncientMapModule>;
+
+async function fetchJson<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to load ${url}: ${res.status}`);
+  return (await res.json()) as T;
+}
+
 async function boot() {
   initThemeToggle();
-  const res = await fetch('./data/ydna-world-atlas.json');
-  if (!res.ok) throw new Error(`Failed to load ydna-world-atlas.json: ${res.status}`);
-  const data = (await res.json()) as AtlasData;
+  mountSuiteNav('world');
+  // The first chart needs only the core file. Thousands of burials and the map outlines follow in parallel.
+  const restPromise = fetchJson<Pick<AtlasData, 'ancient'>>('./data/ydna-world-atlas.rest.json');
+  const mapPromise = import('./charts/ancientMap');
+  restPromise.catch(() => {});
+  mapPromise.catch(() => {});
+  const core = await fetchJson<Omit<AtlasData, 'ancient'>>('./data/ydna-world-atlas.core.json');
+  const data: AtlasData = { ...core, ancient: { geocoded: [], pending_coords: [], buckets: [] } };
 
   const { showTip, showTipAtEl, hideTip } = createTooltip();
   hydrateSummary(data);
   hydrateKpiTips(showTip, showTipAtEl, hideTip);
 
-  const gBtn = document.getElementById('glossary-toggle-btn');
-  const gClose = document.getElementById('glossary-close-btn');
-  const gPanel = document.getElementById('glossary-panel');
-  gBtn?.addEventListener('click', () => {
-    if (gPanel) gPanel.hidden = !gPanel.hidden;
+  const glossaryPanel = document.getElementById('glossary-panel');
+  document.getElementById('glossary-toggle-btn')?.addEventListener('click', () => {
+    if (glossaryPanel) glossaryPanel.hidden = !glossaryPanel.hidden;
   });
-  gClose?.addEventListener('click', () => {
-    if (gPanel) gPanel.hidden = true;
+  document.getElementById('glossary-close-btn')?.addEventListener('click', () => {
+    if (glossaryPanel) glossaryPanel.hidden = true;
   });
 
-  let jumpAncientEraRef: (cutoff: number, b: string | null) => void = () => {};
-  const ltt = initLttModule(data, showTip, hideTip, (cutoff, b) => jumpAncientEraRef(cutoff, b));
+  let ancient: AncientModule | null = null;
+  const ltt = initLttModule(data, showTip, hideTip, (cutoffYear, bucketKey) => {
+    activeClade = bucketKey;
+    tabs.activate(2);
+    void ancientReady.then((m) => m?.jumpToEra(cutoffYear, bucketKey));
+    scrollToPanel('panel-ancient');
+  });
   const phylo = initPhyloExplorerModule(data, showTip, hideTip);
-  const ancient = initAncientMapModule(data, showTip, hideTip);
   const geo = initGeoExplorerModule(data, showTip, hideTip);
   initCladeCompareModule(data);
 
+  const tabNames = ['ltt', 'phylo', 'ancient', 'geo', 'compare'];
   let activeTabName = 'ltt';
   let activeClade: string | null = null;
-  const panelToTab: Record<string, string> = {
-    'panel-ltt': 'ltt',
-    'panel-phylo': 'phylo',
-    'panel-ancient': 'ancient',
-    'panel-geo': 'geo',
-    'panel-compare': 'compare',
-  };
-  const tabToIdx: Record<string, number> = { ltt: 0, phylo: 1, ancient: 2, geo: 3, compare: 4 };
+
+  const scrollToPanel = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const tabs = setupTabs((panelId) => {
-    activeTabName = panelToTab[panelId] || 'ltt';
+    activeTabName = panelId.replace('panel-', '');
     syncUrlState(activeTabName, activeClade);
+    setSuiteClade(activeClade, pathOf(activeClade));
     if (panelId === 'panel-ltt') ltt.rerender();
     else if (panelId === 'panel-phylo') phylo.rerender();
     else if (panelId === 'panel-geo') geo.rerender();
   });
 
-  jumpAncientEraRef = (cutoff, b) => {
-    activeClade = b;
-    tabs.activate(2);
-    ancient.jumpToEra(cutoff, b);
-    document.getElementById('panel-ancient')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const lookupPaths = new Map(data.lookup.clades.map((c) => [c.clade, orientRootFirst(c.ancestors, c.clade)]));
+  const pathOf = (clade: string | null) => (clade ? (lookupPaths.get(clade) ?? []) : []);
+
+  const showClade = (tab: string, clade: string | null, sampleCode?: string) => {
+    if (tab === 'phylo' && clade) phylo.zoomToClade(clade);
+    else if (tab === 'geo' && clade) geo.selectClade(clade);
+    else if (tab === 'ancient') void ancientReady.then((m) => m?.filterByBucket(clade, sampleCode));
+  };
+  const jump = (tab: string, clade: string | null, sampleCode?: string) => {
+    activeClade = clade;
+    tabs.activate(tabNames.indexOf(tab));
+    showClade(tab, clade, sampleCode);
+    scrollToPanel(`panel-${tab}`);
   };
 
-  hydrateOverview(
-    data,
-    (k) => {
-      activeClade = k;
-      tabs.activate(3);
-      geo.selectClade(k);
-      syncUrlState('geo', k);
-      document.getElementById('panel-geo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    },
-    tabs.activate,
-  );
+  const ancientReady: Promise<AncientModule | null> = Promise.all([restPromise, mapPromise])
+    .then(([rest, mod]) => {
+      data.ancient = rest.ancient;
+      ancient = mod.initAncientMapModule(data, showTip, hideTip);
+      ltt.refreshAncient();
+      if (activeTabName === 'phylo') phylo.rerender();
+      search.refresh();
+      document.body.dataset.ancientReady = 'true';
+      return ancient;
+    })
+    .catch((err) => {
+      console.error(err);
+      const stage = document.getElementById('anc-map');
+      if (stage) stage.textContent = 'The ancient burials could not be loaded. Please reload the page to try again.';
+      return null;
+    });
 
-  hydrateLookup(data, {
-    jumpPhyloClade: (k) => {
-      activeClade = k;
-      tabs.activate(1);
-      phylo.zoomToClade(k);
-      syncUrlState('phylo', k);
-      document.getElementById('panel-phylo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    },
-    jumpGeoClade: (k) => {
-      activeClade = k;
-      tabs.activate(3);
-      geo.selectClade(k);
-      syncUrlState('geo', k);
-      document.getElementById('panel-geo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    },
-    jumpAncientClade: (b, s) => {
-      activeClade = b;
-      tabs.activate(2);
-      ancient.filterByBucket(b, s);
-      syncUrlState('ancient', b);
-      document.getElementById('panel-ancient')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    },
+  hydrateOverview(data, (k) => jump('geo', k), tabs.activate);
+  const search = createLookup(data, () => ancient !== null, {
+    jumpPhyloClade: (k) => jump('phylo', k),
+    jumpGeoClade: (k) => jump('geo', k),
+    jumpAncientClade: (b, s) => jump('ancient', b, s),
   });
 
   mountCiteButton(
     `World Y-DNA Macro Atlas (A-PR2921). Aggregate visualization of FTDNA Discover v${data.meta.discover_tree_version} (snapshot ${data.meta.generated_at_utc.slice(0, 10)}) and published ancient Y-DNA genomes. https://davrock.github.io/ydna-world-atlas/`,
   );
-  wireShareButton('share-view-btn', () => ({ tab: activeTabName, clade: activeClade }));
+  wireShareButton('share-view-btn');
   wireKeyboardShortcuts();
 
-  // Restore deep-linked tab & clade from URL query (?tab=phylo&clade=I-M253)
-  const initialUrl = readUrlState();
-  if (initialUrl.tab && initialUrl.tab in tabToIdx) {
-    activeClade = initialUrl.clade;
-    tabs.activate(tabToIdx[initialUrl.tab]);
-    if (initialUrl.clade) {
-      if (initialUrl.tab === 'phylo') phylo.zoomToClade(initialUrl.clade);
-      else if (initialUrl.tab === 'geo') geo.selectClade(initialUrl.clade);
-      else if (initialUrl.tab === 'ancient') ancient.filterByBucket(initialUrl.clade);
+  const applyUrl = (st: UrlState) => {
+    const tabIdx = st.tab ? tabNames.indexOf(st.tab) : -1;
+    if (tabIdx < 0 && st.clade) {
+      // A link to a clade with no tab opens its card.
+      search.open(st.clade, st.via);
+      syncUrlState(null, st.clade);
+      return;
     }
-  }
+    search.close();
+    activeClade = st.clade;
+    tabs.activate(Math.max(0, tabIdx));
+    if (tabIdx >= 0 && st.clade) showClade(st.tab!, st.clade);
+  };
+  const initialUrl = readUrlState();
+  if (initialUrl.tab || initialUrl.clade) applyUrl(initialUrl);
+  enableHistory(applyUrl);
 
-  let rt: number | null = null;
+  let resizeTimer: number | null = null;
+  let lastWidth = window.innerWidth;
   window.addEventListener('resize', () => {
-    if (rt) window.clearTimeout(rt);
-    rt = window.setTimeout(() => {
+    // Phones fire resize when the address bar hides; only a width change needs a redraw.
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    if (resizeTimer) window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
       ltt.rerender();
       phylo.rerender();
       geo.rerender();

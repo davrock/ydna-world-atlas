@@ -164,10 +164,12 @@ export function initLttModule(
       const sm = idxs.reduce((acc, i) => acc + s.ci_smoothed_per_century[i], 0);
       return { key, label: s.short_label, color: s.color, raw, sm, pctOfEra: totalRaw > 0 ? (raw / totalRaw) * 100 : 0 };
     }).sort((a, b) => b.raw - a.raw || b.sm - a.sm);
-    const eraAncientCount = data.ancient.geocoded.filter(
-      (a) => a.year_mean !== null && a.year_mean >= act.start && a.year_mean <= act.end,
-    ).length;
-    return { act, totalRaw, ranks, eraAncientCount };
+    return { act, totalRaw, ranks,
+      // Read live: burials arrive after the first render.
+      get eraAncientCount() {
+        return data.ancient.geocoded.filter((a) => a.year_mean !== null && a.year_mean >= act.start && a.year_mean <= act.end).length;
+      },
+    };
   });
 
   function stopStoryPlay() {
@@ -527,7 +529,7 @@ export function initLttModule(
   function renderShareChart(bins: number[], n: number, showAnc: boolean) {
     const container = document.getElementById('ltt-chart')!;
     container.innerHTML = '';
-    const W = Math.max(container.clientWidth || 920, 620);
+    const W = Math.max(container.clientWidth || 920, 280);
     const H = 395;
     const m = { top: 44, right: 24, bottom: 44, left: 56 };
     const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%').style('height', 'auto');
@@ -765,7 +767,7 @@ export function initLttModule(
         hideTip();
       });
 
-    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(9).tickFormat((d) => fmtYear(Number(d)))).selectAll('text').attr('font-size', 11).attr('fill', '#475569');
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(W < 520 ? 4 : W < 900 ? 6 : 9).tickFormat((d) => fmtYear(Number(d)))).selectAll('text').attr('font-size', 11).attr('fill', '#475569');
     svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((d) => `${d}%`)).selectAll('text').attr('font-size', 11).attr('fill', '#475569');
     svg.append('text').attr('transform', 'rotate(-90)').attr('x', -(m.top + H - m.bottom) / 2).attr('y', 16).attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 600).attr('fill', '#475569').text('% Share of Global Macro Branching');
   }
@@ -773,7 +775,7 @@ export function initLttModule(
   function renderLineChart(bins: number[], n: number, showRaw: boolean, showAnc: boolean) {
     const container = document.getElementById('ltt-chart')!;
     container.innerHTML = '';
-    const W = Math.max(container.clientWidth || 920, 620);
+    const W = Math.max(container.clientWidth || 920, 280);
     const H = 395;
     const m = { top: 44, right: 24, bottom: 44, left: 58 };
     const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%').style('height', 'auto');
@@ -802,14 +804,14 @@ export function initLttModule(
 
     drawSpotlight(svg, x, m, W, H, bins);
     if (showAnc) drawAncientRail(svg, x, m, bins, !activeKeys.has('ALL'));
-    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(9).tickFormat((d) => fmtYear(Number(d)))).selectAll('text').attr('font-size', 11).attr('fill', '#475569');
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(W < 520 ? 4 : W < 900 ? 6 : 9).tickFormat((d) => fmtYear(Number(d)))).selectAll('text').attr('font-size', 11).attr('fill', '#475569');
     svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((d) => (metricMode === 'rate' ? `${d}%` : String(d)))).selectAll('text').attr('font-size', 11).attr('fill', '#475569');
   }
 
   function renderCumChart(bins: number[], n: number) {
     const container = document.getElementById('ltt-cum-chart')!;
     container.innerHTML = '';
-    const W = Math.max(container.clientWidth || 500, 340);
+    const W = Math.max(container.clientWidth || 500, 280);
     const H = 260;
     const m = { top: 18, right: 20, bottom: 34, left: 48 };
     const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%').style('height', 'auto');
@@ -821,7 +823,7 @@ export function initLttModule(
     for (const s of activeSeries) {
       svg.append('path').datum(bins.map((b, i) => ({ x: b, y: s.cumulative_clades[i] }))).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', s.key === 'ALL' ? 2.4 : 1.8).attr('d', lineGen);
     }
-    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(6).tickFormat((d) => fmtYear(Number(d)))).selectAll('text').attr('font-size', 10);
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 6).tickFormat((d) => fmtYear(Number(d)))).selectAll('text').attr('font-size', 10);
     svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(4)).selectAll('text').attr('font-size', 10);
   }
 
@@ -834,5 +836,11 @@ export function initLttModule(
   updateHeaders();
   render();
 
-  return { rerender: render };
+  return {
+    rerender: render,
+    refreshAncient() {
+      renderStoryBoard();
+      render();
+    },
+  };
 }

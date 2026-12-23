@@ -109,8 +109,10 @@ export function initAncientMapModule(
   }
 
   // Projection fitted to inhabited continents (excluding Antarctica) so Full World maximizes usable map area
-  const W = 820;
-  const H = 460;
+  // Phones get a smaller canvas so dots and labels stay readable instead of shrinking with the map.
+  const phone = window.innerWidth <= 720;
+  const W = phone ? 440 : 820;
+  const H = phone ? 380 : 460;
   const fitGeo = {
     type: 'Feature' as const,
     geometry: {
@@ -402,7 +404,7 @@ export function initAncientMapModule(
 
   const hintEl = document.createElement('div');
   hintEl.className = 'map-zoom-hint';
-  hintEl.textContent = 'Scroll to zoom · Drag to pan · Full World (1.0×)';
+  hintEl.textContent = `${phone ? 'Two fingers to zoom and move' : 'Scroll to zoom · Drag to pan'} · Full World (1.0×)`;
   mapEl.appendChild(hintEl);
 
   function updateHint() {
@@ -420,7 +422,7 @@ export function initAncientMapModule(
                 : currentView === 'africa-oceania'
                   ? 'Africa & Oceania'
                   : 'Custom zoom';
-    hintEl.textContent = `Scroll to zoom · Drag to pan · ${viewLabel} (${currentK.toFixed(1)}×)`;
+    hintEl.textContent = `${phone ? 'Two fingers to zoom and move' : 'Scroll to zoom · Drag to pan'} · ${viewLabel} (${currentK.toFixed(1)}×)`;
   }
 
   function dotRadius(d: EnrichedSample, cutoff: number): number {
@@ -443,6 +445,8 @@ export function initAncientMapModule(
 
   const zoom = d3
     .zoom<SVGSVGElement, unknown>()
+    // One finger scrolls the page; two fingers (or the buttons) move the map.
+    .filter((ev) => (ev.type.startsWith('touch') ? ev.touches.length > 1 : (!ev.ctrlKey || ev.type === 'wheel') && !ev.button))
     .scaleExtent([1, 14])
     .translateExtent([
       [-40, -30],
@@ -652,7 +656,9 @@ export function initAncientMapModule(
   uncToggle.addEventListener('change', updateMap);
   modernToggle?.addEventListener('change', updateMap);
 
-  if (enriched.length > 0) showDetail(enriched[enriched.length - 1]);
+  // Open on the oldest dated burial. The data also holds some 18th-20th century samples, which make a poor introduction.
+  const oldest = enriched.reduce<EnrichedSample | null>((best, a) => (a.year_mean !== null && (best === null || a.year_mean < best.year_mean!) ? a : best), null);
+  if (oldest) showDetail(oldest);
   updateMap();
   zoomToRegion('world', false);
 

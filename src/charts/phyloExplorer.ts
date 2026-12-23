@@ -181,7 +181,7 @@ export function initPhyloExplorerModule(
   function renderSunburst() {
     const container = document.getElementById('phylo-sunburst')!;
     container.innerHTML = '';
-    const size = Math.min(Math.max(container.clientWidth || 500, 360), 540);
+    const size = Math.min(Math.max(container.clientWidth || 500, 280), 540);
     const radius = size / 2;
     const maxVisibleRings = 7;
     const innerR = radius * 0.19;
@@ -298,7 +298,7 @@ export function initPhyloExplorerModule(
   function renderScatter() {
     const container = document.getElementById('phylo-scatter')!;
     container.innerHTML = '';
-    const W = Math.max(container.clientWidth || 460, 320);
+    const W = Math.max(container.clientWidth || 460, 280);
     const H = 310;
     const m = { top: 20, right: 24, bottom: 42, left: 56 };
     const pts = nodes.filter((n) => n.bottleneck_yrs !== null && n.testers >= 50 && n.parent !== null);
