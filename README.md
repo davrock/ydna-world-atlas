@@ -23,7 +23,9 @@ Link to any branch with `?clade=R-M222`, or to a tab with `?tab=ancient&clade=R-
 
 ## Shared code
 
-`src/suite.css`, `src/utils/{suite,atlasTools,editorialAtlas,lineage}.ts`, `scripts/split_data.ts` and `tests/lineage.test.ts` are the same in all four repos. Edit them in `ydna-world-atlas`, then run `scripts/sync_suite.sh` there (`--check` reports differences). Run the unit tests with `npm test`.
+`src/suite.css`, `src/utils/{suite,atlasTools,editorialAtlas,lineage}.ts`, `scripts/{split_data,clade_pages_core}.ts` and `tests/{lineage,clade_pages}.test.ts` are the same in all four repos. Edit them in `ydna-world-atlas`, then run `scripts/sync_suite.sh` there (`--check` reports differences). Run the unit tests with `npm test`.
+
+`npm run build` also writes a rich static atlas page for every subclade in the dataset (**1,772** branches under `dist/clade/`), an A–Z directory with quick filtering, and `dist/sitemap.xml`.
 
 ## Privacy, Attribution & Non-Affiliation
 
