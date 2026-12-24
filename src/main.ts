@@ -93,10 +93,35 @@ function createLookup(
     jumpPhyloClade: (cladeKey: string) => void;
     jumpGeoClade: (cladeKey: string) => void;
     jumpAncientClade: (bucketKey: string | null, sampleCode?: string) => void;
+    jumpAncientSample: (sampleCode: string) => void;
+    jumpGeoCountry: (topClade: string) => void;
   },
 ): CladeSearch {
   const major = new Map<string, MajorClade>(data.major_clades.map((c) => [c.clade, c]));
   const paths = new Map(data.lookup.clades.map((c) => [c.clade, orientRootFirst(c.ancestors, c.clade)]));
+
+  const countryStats = new Map<string, { topClade: string; topPrev: number; testers: number }>();
+  for (const mc of data.major_clades) {
+    for (const r of mc.countries) {
+      if (r.count <= 0) continue;
+      const prev = r.prevalence_pct ?? 0;
+      const cur = countryStats.get(r.country);
+      if (!cur) {
+        countryStats.set(r.country, { topClade: mc.clade, topPrev: prev, testers: r.ftdna_denominator ?? r.count });
+      } else {
+        if (prev > cur.topPrev) {
+          cur.topPrev = prev;
+          cur.topClade = mc.clade;
+        }
+        if (r.ftdna_denominator && r.ftdna_denominator > cur.testers) cur.testers = r.ftdna_denominator;
+      }
+    }
+  }
+  const searchCountries = [...countryStats.entries()].map(([country, s]) => ({
+    country,
+    topClade: s.topClade,
+    testers: s.testers,
+  }));
 
   function featuredFor(path: string[]): MajorClade {
     for (let i = path.length - 1; i >= 0; i--) {
@@ -145,6 +170,10 @@ function createLookup(
     scope: 'It covers the larger branches worldwide; smaller ones are grouped under their parent.',
     examples: ['R-M343', 'R-M420', 'I-M253', 'J-M172'],
     surprise: ['R-M222', 'R-L21', 'I-M253', 'I-M223', 'E-V13', 'G-M201', 'J-M172', 'Q-M3', 'N-M231', 'O-M175', 'R-Z93', 'T-M184', 'H-L901', 'R-U152'],
+    getBurials: () => [...data.ancient.geocoded, ...data.ancient.pending_coords],
+    getCountries: () => searchCountries,
+    onSelectBurial: (code) => actions.jumpAncientSample(code),
+    onSelectCountry: (g) => actions.jumpGeoCountry(g.topClade || 'R-M343'),
   });
 }
 
@@ -285,6 +314,7 @@ async function boot() {
   const tabNames = ['ltt', 'phylo', 'ancient', 'geo', 'compare'];
   let activeTabName = 'ltt';
   let activeClade: string | null = null;
+  let activeSample: string | null = null;
 
   const scrollToPanel = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -294,9 +324,12 @@ async function boot() {
   let mrcaCtrl: ReturnType<typeof initMrcaCalculator> | null = null;
   const tabs = setupTabs((panelId) => {
     activeTabName = panelId.replace('panel-', '');
+    if (activeTabName !== 'ancient') activeSample = null;
     if (activeTabName === 'compare' && mrcaCtrl) {
       const pair = mrcaCtrl.getPair();
       syncUrlState('compare', null, pair);
+    } else if (activeTabName === 'ancient' && activeSample) {
+      syncUrlState('ancient', activeClade, { sample: activeSample });
     } else {
       syncUrlState(activeTabName, activeClade);
     }
@@ -309,10 +342,16 @@ async function boot() {
   const showClade = (tab: string, clade: string | null, sampleCode?: string) => {
     if (tab === 'phylo' && clade) phylo.zoomToClade(clade);
     else if (tab === 'geo' && clade) geo.selectClade(clade);
-    else if (tab === 'ancient') void ancientReady.then((m) => m?.filterByBucket(clade, sampleCode));
+    else if (tab === 'ancient') {
+      void ancientReady.then((m) => {
+        if (sampleCode) m?.focusSample(sampleCode);
+        else m?.filterByBucket(clade);
+      });
+    }
   };
   const jump = (tab: string, clade: string | null, sampleCode?: string) => {
     activeClade = clade;
+    activeSample = tab === 'ancient' && sampleCode ? sampleCode : null;
     tabs.activate(tabNames.indexOf(tab));
     showClade(tab, clade, sampleCode);
     scrollToPanel(`panel-${tab}`);
@@ -370,7 +409,10 @@ async function boot() {
   const ancientReady: Promise<AncientModule | null> = Promise.all([restPromise, mapPromise])
     .then(([rest, mod]) => {
       data.ancient = rest.ancient;
-      ancient = mod.initAncientMapModule(data, showTip, hideTip);
+      ancient = mod.initAncientMapModule(data, showTip, hideTip, (sampleCode) => {
+        activeSample = sampleCode;
+        if (activeTabName === 'ancient') syncUrlState('ancient', activeClade, { sample: sampleCode });
+      });
       ltt.refreshAncient();
       if (activeTabName === 'phylo') phylo.rerender();
       search.refresh();
@@ -390,6 +432,8 @@ async function boot() {
     jumpPhyloClade: (k) => jump('phylo', k),
     jumpGeoClade: (k) => jump('geo', k),
     jumpAncientClade: (b, s) => jump('ancient', b, s),
+    jumpAncientSample: (code) => jump('ancient', null, code),
+    jumpGeoCountry: (topClade) => jump('geo', topClade),
   });
 
   mountCiteButton(
@@ -399,7 +443,7 @@ async function boot() {
   wireKeyboardShortcuts();
 
   const applyUrl = (st: UrlState) => {
-    const effectiveTab = st.tab || (st.a || st.b ? 'compare' : null);
+    const effectiveTab = st.tab || (st.a || st.b ? 'compare' : st.sample ? 'ancient' : null);
     const tabIdx = effectiveTab ? tabNames.indexOf(effectiveTab) : -1;
     if (tabIdx < 0 && st.clade) {
       // A link to a clade with no tab opens its card.
@@ -413,11 +457,12 @@ async function boot() {
       mrcaCtrl.setPair(st.a || cur.a, st.b || cur.b, false);
     }
     activeClade = st.clade;
+    activeSample = effectiveTab === 'ancient' ? (st.sample ?? null) : null;
     tabs.activate(Math.max(0, tabIdx));
-    if (tabIdx >= 0 && st.clade) showClade(effectiveTab!, st.clade);
+    if (tabIdx >= 0 && (st.clade || st.sample)) showClade(effectiveTab!, st.clade, st.sample ?? undefined);
   };
   const initialUrl = readUrlState();
-  if (initialUrl.tab || initialUrl.clade || initialUrl.a || initialUrl.b) applyUrl(initialUrl);
+  if (initialUrl.tab || initialUrl.clade || initialUrl.a || initialUrl.b || initialUrl.sample) applyUrl(initialUrl);
   enableHistory(applyUrl);
 
   let resizeTimer: number | null = null;
