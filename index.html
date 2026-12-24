@@ -151,7 +151,7 @@
           <button type="button" role="tab" id="tab-phylo" aria-selected="false" data-panel="panel-phylo">2. Global Tree &amp; Bottlenecks</button>
           <button type="button" role="tab" id="tab-ancient" aria-selected="false" data-panel="panel-ancient">3. World Ancient DNA Map</button>
           <button type="button" role="tab" id="tab-geo" aria-selected="false" data-panel="panel-geo">4. World Heatmap &amp; Living Men</button>
-          <button type="button" role="tab" id="tab-compare" aria-selected="false" data-panel="panel-compare">5. Haplogroup Comparator</button>
+          <button type="button" role="tab" id="tab-compare" aria-selected="false" data-panel="panel-compare">5. MRCA &amp; Compare</button>
         </div>
       </div>
     </header>
@@ -422,29 +422,12 @@
         <div class="panel-inner">
           <div class="section-head">
             <div>
-              <h2>Head-to-Head Haplogroup Comparator &amp; Atlas Suite</h2>
-              <p class="lead">Compare any two world haplogroups side-by-side or drill deeper into the nested R1b and R-S1194 companion atlases.</p>
-            </div>
-            <div class="lookup-examples">
-              <span class="muted" style="font-size:0.75rem;">Classic matchups:</span>
-              <button type="button" class="example-chip" data-cmp-pair="R-M343|R-M420">R1b vs R1a</button>
-              <button type="button" class="example-chip" data-cmp-pair="I-M253|I-P215">I1 vs I2</button>
-              <button type="button" class="example-chip" data-cmp-pair="G-M201|R-M343">G (Farmers) vs R1b</button>
-              <button type="button" class="example-chip" data-cmp-pair="J-M267|J-M172">J1 vs J2</button>
-              <button type="button" class="example-chip" data-cmp-pair="E-M96|J-M172">E vs J2</button>
-              <button type="button" class="example-chip" data-cmp-pair="N-M231|R-M420">N vs R1a</button>
-              <button type="button" class="example-chip" data-cmp-pair="O-M175|Q-M242">O vs Q</button>
+              <h2>Two-Clade MRCA &amp; Divergence Calculator</h2>
+              <p class="lead">Enter any two SNPs or aliases (e.g. <code>S116</code> + <code>M529</code>, <code>R-M343</code> + <code>R-M420</code>) across all 1,772 clades to compute their deepest shared ancestor, divergence date, parallel lineage paths, shared ancient DNA burials, and country prevalence.</p>
             </div>
           </div>
 
-          <div class="card">
-            <div class="compare-pickers">
-              <div><label for="cmp-select-a" class="lookup-label" style="display:block;margin-bottom:0.3rem;">Haplogroup A</label><select id="cmp-select-a" class="select-input" style="width:100%;"></select></div>
-              <div class="compare-vs">vs.</div>
-              <div><label for="cmp-select-b" class="lookup-label" style="display:block;margin-bottom:0.3rem;">Haplogroup B</label><select id="cmp-select-b" class="select-input" style="width:100%;"></select></div>
-            </div>
-            <div id="cmp-output"></div>
-          </div>
+          <div id="mrca-root"></div>
 
           <div class="card">
             <h3>The Y-DNA Atlas Suite &amp; Companion Tools</h3>
