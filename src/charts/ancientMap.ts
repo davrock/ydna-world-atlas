@@ -3,7 +3,9 @@ import { feature } from 'topojson-client';
 import countriesAtlas from 'world-atlas/countries-50m.json';
 import type { AncientSample, AtlasData } from '../types';
 import { fmtYear } from './ltt';
+import { copyText } from '../utils/atlasTools';
 import { getAncientCitation, ISO_NUM_TO_COUNTRY, normalizeCountryKey } from '../utils/editorialAtlas';
+import { esc } from '../utils/suite';
 
 type MapView = 'world' | 'europe-mena' | 'eurasia' | 'americas' | 'east-asia' | 'africa-oceania';
 
@@ -75,6 +77,7 @@ export function initAncientMapModule(
   data: AtlasData,
   showTip: (ev: MouseEvent, html: string) => void,
   hideTip: () => void,
+  onSelectSample?: (code: string | null) => void,
 ) {
   const sliderEl = document.getElementById('anc-slider') as HTMLInputElement;
   const yearLabelEl = document.getElementById('anc-year-label')!;
@@ -168,9 +171,46 @@ export function initAncientMapModule(
 
   let selectedBucket: string | null = null;
   let selectedCultureId: string | null = null;
+  let dateFilter = 'all';
+  let covFilter = 'all';
+  let mtdnaFilter = 'all';
   let currentView: MapView | null = 'world';
   let currentK = 1;
   let highlightedCode: string | null = null;
+
+  const dateSelectEl = document.getElementById('anc-filter-date') as HTMLSelectElement | null;
+  const covSelectEl = document.getElementById('anc-filter-cov') as HTMLSelectElement | null;
+  const mtdnaSelectEl = document.getElementById('anc-filter-mtdna') as HTMLSelectElement | null;
+  const resetFilterBtn = document.getElementById('anc-filter-reset') as HTMLButtonElement | null;
+
+  const allSamples = [...data.ancient.geocoded, ...data.ancient.pending_coords];
+  const hasDateMethod = allSamples.some((s) => Boolean(s.date_method));
+  const hasCov = allSamples.some((s) => s.cov !== undefined && s.cov !== null);
+  const dateWrap = document.querySelector<HTMLElement>('[data-anc-filter="date"]');
+  const covWrap = document.querySelector<HTMLElement>('[data-anc-filter="cov"]');
+  if (dateWrap && !hasDateMethod) dateWrap.hidden = true;
+  if (covWrap && !hasCov) covWrap.hidden = true;
+
+  function matchesMtdna(mt: string | undefined, filter: string): boolean {
+    if (filter === 'all') return true;
+    const v = (mt || '').trim().toUpperCase();
+    if (!v) return false;
+    if (filter === 'VHV') return v.startsWith('HV') || v.startsWith('V');
+    if (filter === 'IWX') return v.startsWith('I') || v.startsWith('W') || v.startsWith('X');
+    return v.startsWith(filter);
+  }
+
+  function matchesResearchFilters(a: AncientSample): boolean {
+    if (dateFilter !== 'all' && a.date_method !== dateFilter) return false;
+    if (covFilter !== 'all' && (a.cov === undefined || a.cov === null || a.cov < Number(covFilter))) return false;
+    if (!matchesMtdna(a.mtdna, mtdnaFilter)) return false;
+    return true;
+  }
+
+  function syncFilterResetBtn() {
+    if (!resetFilterBtn) return;
+    resetFilterBtn.hidden = dateFilter === 'all' && covFilter === 'all' && mtdnaFilter === 'all';
+  }
 
   const sampleCultureMap = new Map<string, string>();
   for (const a of enriched) {
@@ -256,13 +296,27 @@ export function initAncientMapModule(
   renderLegend();
 
   const pendBody = document.querySelector('#anc-pend-table tbody')!;
-  pendBody.innerHTML = data.ancient.pending_coords
-    .slice(0, 120)
-    .map((a) => {
-      const b = classifyBucket(a);
-      return `<tr><td><code>${a.code}</code></td><td>${fmtYear(a.year_mean)}</td><td><a href="${a.discover_url}" target="_blank" rel="noopener"><code>${a.haplogroup}</code></a></td><td><span class="clade-tag"><span class="legend-dot" style="background:${b.color}"></span>${b.short}</span></td><td>${a.country || '—'}</td></tr>`;
-    })
-    .join('');
+  function renderPendTable() {
+    const filteredPend = data.ancient.pending_coords.filter((a) => {
+      if (selectedBucket && classifyBucket(a).key !== selectedBucket) return false;
+      return matchesResearchFilters(a);
+    });
+    pendBody.innerHTML = filteredPend
+      .slice(0, 120)
+      .map((a) => {
+        const b = classifyBucket(a);
+        const selCls = highlightedCode === a.code ? ' selected' : '';
+        return `<tr class="clickable${selCls}" data-code="${esc(a.code)}"><td><code>${esc(a.code)}</code></td><td>${esc(fmtYear(a.year_mean))}</td><td><a href="${esc(a.discover_url)}" target="_blank" rel="noopener"><code>${esc(a.haplogroup)}</code></a></td><td><span class="clade-tag"><span class="legend-dot" style="background:${esc(b.color)}"></span>${esc(b.short)}</span></td><td>${esc(a.country || '—')}</td></tr>`;
+      })
+      .join('');
+    pendBody.querySelectorAll<HTMLTableRowElement>('tr[data-code]').forEach((tr) => {
+      tr.addEventListener('click', (ev) => {
+        if ((ev.target as HTMLElement).tagName === 'A') return;
+        focusSample(tr.dataset.code || '', true);
+      });
+    });
+  }
+  renderPendTable();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const worldAll = feature(countriesAtlas as any, (countriesAtlas as any).objects.countries) as any;
@@ -270,12 +324,13 @@ export function initAncientMapModule(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const landFeatures = (worldAll.features as any[]).filter((f) => String(f.id) !== '010');
 
-  function showDetail(a: EnrichedSample) {
+  function showDetail(a: AncientSample, isPending = false) {
     highlightedCode = a.code;
+    const b = classifyBucket(a);
     const range = a.year_upper !== null && a.year_lower !== null ? `${fmtYear(a.year_upper)} – ${fmtYear(a.year_lower)}` : fmtYear(a.year_mean);
     const cit = getAncientCitation(a);
     const mtHtml = a.mtdna
-      ? `<dt>Maternal mtDNA</dt><dd><span class="badge-neutral" style="background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe;font-family:var(--font-mono);font-weight:700;">${a.mtdna}</span> <span class="muted" style="font-size:0.75rem;">(AADR v66.p1)</span></dd>`
+      ? `<dt>Maternal mtDNA</dt><dd><span class="badge-neutral" style="background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe;font-family:var(--font-mono);font-weight:700;">${esc(a.mtdna)}</span> <span class="muted" style="font-size:0.75rem;">(AADR v66.p1)</span></dd>`
       : '';
     const dateBadge =
       a.date_method === 'Direct 14C'
@@ -285,39 +340,50 @@ export function initAncientMapModule(
           : '';
     const covHtml = a.cov !== undefined ? ` <span class="badge-neutral">${a.cov}&times; cov</span>` : '';
     const c14Row = a.c14_date
-      ? `<dt>Radiocarbon Lab</dt><dd><code style="font-size:0.76rem;">${a.c14_date}</code></dd>`
+      ? `<dt>Radiocarbon Lab</dt><dd><code style="font-size:0.76rem;">${esc(a.c14_date)}</code></dd>`
       : '';
+    const pendBadge = isPending ? ` <span class="badge-warn">Pending dig coordinates</span>` : '';
     detailEl.innerHTML = `
-      <h3>${a.name} <code>(${a.code})</code></h3>
+      <div class="card-head-row" style="margin-bottom:0.35rem;">
+        <h3 style="margin:0;">${esc(a.name)} <code>(${esc(a.code)})</code></h3>
+        <button type="button" id="anc-copy-link-btn" class="btn-secondary anc-copy-link">Copy burial link</button>
+      </div>
       <dl class="detail-kv">
         <dt>Terminal SNP</dt>
-        <dd><span class="clade-tag"><span class="legend-dot" style="background:${a.bucketColor}"></span>${a.haplogroup}</span> ${a.uncertain_placement ? '<span class="badge-warn">basal/uncertain</span>' : '<span class="badge-neutral">confirmed</span>'}${covHtml}</dd>
+        <dd><span class="clade-tag"><span class="legend-dot" style="background:${esc(b.color)}"></span>${esc(a.haplogroup)}</span> ${a.uncertain_placement ? '<span class="badge-warn">basal/uncertain</span>' : '<span class="badge-neutral">confirmed</span>'}${covHtml}${pendBadge}</dd>
         <dt>Major Group</dt>
-        <dd>${a.bucketLabel}</dd>
+        <dd>${esc(b.label)}</dd>
         ${mtHtml}
         <dt>Date Range</dt>
-        <dd><strong>${fmtYear(a.year_mean)}</strong> (${range}) ${dateBadge}</dd>
+        <dd><strong>${esc(fmtYear(a.year_mean))}</strong> (${esc(range)}) ${dateBadge}</dd>
         ${c14Row}
         <dt>Site / Country</dt>
-        <dd>${a.site || '—'}, ${a.country || '—'}</dd>
+        <dd>${esc(a.site || '—')}, ${esc(a.country || '—')}</dd>
         <dt>Culture / Era</dt>
-        <dd>${a.culture || '—'}${a.time_period ? ` &middot; ${a.time_period}` : ''}</dd>
+        <dd>${esc(a.culture || '—')}${a.time_period ? ` &middot; ${esc(a.time_period)}` : ''}</dd>
         <dt>Academic Source</dt>
-        <dd><a href="${cit.doiUrl}" target="_blank" rel="noopener">${cit.citation}</a> <span class="badge-neutral">${cit.dataset}</span></dd>
+        <dd><a href="${esc(cit.doiUrl)}" target="_blank" rel="noopener">${esc(cit.citation)}</a> <span class="badge-neutral">${esc(cit.dataset)}</span></dd>
         <dt>Discover</dt>
-        <dd><a href="${a.discover_url}" target="_blank" rel="noopener">View on FTDNA Discover &nearr;</a></dd>
+        <dd><a href="${esc(a.discover_url)}" target="_blank" rel="noopener">View on FTDNA Discover &nearr;</a></dd>
       </dl>
     `;
+    document.getElementById('anc-copy-link-btn')?.addEventListener('click', () => {
+      const url = `${window.location.origin}${window.location.pathname}?tab=ancient&sample=${encodeURIComponent(a.code)}`;
+      void copyText(url, `Burial link for ${a.code} copied`);
+    });
     applyZoomStyling();
   }
 
   const byCode = new Map(enriched.map((a) => [a.code, a]));
+  const byCodeLower = new Map(enriched.map((a) => [a.code.toLowerCase(), a]));
+  const pendingByCodeLower = new Map(data.ancient.pending_coords.map((a) => [a.code.toLowerCase(), a]));
 
   function renderGeoTable() {
     const q = (searchEl?.value || '').trim().toLowerCase();
     const filtered = enriched.filter((a) => {
       if (selectedBucket && a.bucketKey !== selectedBucket) return false;
       if (selectedCultureId && sampleCultureMap.get(a.code) !== selectedCultureId) return false;
+      if (!matchesResearchFilters(a)) return false;
       if (!q) return true;
       return (
         a.name.toLowerCase().includes(q) ||
@@ -336,21 +402,12 @@ export function initAncientMapModule(
       .slice(0, 200)
       .map(
         (a) =>
-          `<tr class="clickable" data-code="${a.code}"><td><strong>${a.name}</strong><br/><code class="muted">${a.code}</code></td><td>${fmtYear(a.year_mean)}</td><td><span class="clade-tag"><span class="legend-dot" style="background:${a.bucketColor}"></span>${a.haplogroup}</span></td><td>${a.site || '—'}, ${a.country || ''}</td><td>${a.culture || '—'}</td></tr>`,
+          `<tr class="clickable${highlightedCode === a.code ? ' selected' : ''}" data-code="${esc(a.code)}"><td><strong>${esc(a.name)}</strong><br/><code class="muted">${esc(a.code)}</code></td><td>${esc(fmtYear(a.year_mean))}</td><td><span class="clade-tag"><span class="legend-dot" style="background:${esc(a.bucketColor)}"></span>${esc(a.haplogroup)}</span></td><td>${esc(a.site || '—')}, ${esc(a.country || '')}</td><td>${esc(a.culture || '—')}</td></tr>`,
       )
       .join('');
     geoBody.querySelectorAll<HTMLTableRowElement>('tr[data-code]').forEach((tr) => {
       tr.addEventListener('click', () => {
-        const s = byCode.get(tr.dataset.code!);
-        if (s) {
-          showDetail(s);
-          // Smoothly focus the clicked burial on the map
-          const targetK = Math.max(currentK, 3.2);
-          const tx = W / 2 - s.px * targetK;
-          const ty = H / 2 - s.py * targetK;
-          setActiveViewButtons(null);
-          svg.transition().duration(420).call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(targetK));
-        }
+        focusSample(tr.dataset.code || '', true);
       });
     });
   }
@@ -589,6 +646,7 @@ export function initAncientMapModule(
       if (!showUnc && a.uncertain_placement) return false;
       if (selectedBucket && a.bucketKey !== selectedBucket) return false;
       if (selectedCultureId && sampleCultureMap.get(a.code) !== selectedCultureId) return false;
+      if (!matchesResearchFilters(a)) return false;
       return true;
     });
 
@@ -606,16 +664,97 @@ export function initAncientMapModule(
       .attr('stroke', (d) => (highlightedCode === d.code ? '#0f172a' : d.uncertain_placement ? '#334155' : '#ffffff'))
       .attr('stroke-width', (d) => (highlightedCode === d.code ? 1.8 : 0.55) / Math.pow(currentK, 0.65))
       .style('cursor', 'pointer')
-      .on('click', (_, d) => showDetail(d))
+      .on('click', (_, d) => focusSample(d.code, true))
       .on('mousemove', (ev, d) => {
         showTip(
           ev,
-          `<strong>${d.name}</strong> (<code>${d.code}</code>)<br/><b>${fmtYear(d.year_mean)}</b> &bull; <code>${d.haplogroup}</code> (${d.bucketShort})<br/>${d.site || '—'}, ${d.country || '—'}<br/><span class="muted">${d.culture || '—'}</span>`,
+          `<strong>${esc(d.name)}</strong> (<code>${esc(d.code)}</code>)<br/><b>${esc(fmtYear(d.year_mean))}</b> &bull; <code>${esc(d.haplogroup)}</code> (${esc(d.bucketShort)})<br/>${esc(d.site || '—')}, ${esc(d.country || '—')}<br/><span class="muted">${esc(d.culture || '—')}</span>`,
         );
       })
       .on('mouseleave', hideTip);
 
     return visible;
+  }
+
+  function applyResearchFilterChange() {
+    syncFilterResetBtn();
+    updateMap();
+    renderGeoTable();
+    renderPendTable();
+  }
+  dateSelectEl?.addEventListener('change', () => {
+    dateFilter = dateSelectEl.value;
+    applyResearchFilterChange();
+  });
+  covSelectEl?.addEventListener('change', () => {
+    covFilter = covSelectEl.value;
+    applyResearchFilterChange();
+  });
+  mtdnaSelectEl?.addEventListener('change', () => {
+    mtdnaFilter = mtdnaSelectEl.value;
+    applyResearchFilterChange();
+  });
+  resetFilterBtn?.addEventListener('click', () => {
+    dateFilter = 'all';
+    covFilter = 'all';
+    mtdnaFilter = 'all';
+    if (dateSelectEl) dateSelectEl.value = 'all';
+    if (covSelectEl) covSelectEl.value = 'all';
+    if (mtdnaSelectEl) mtdnaSelectEl.value = 'all';
+    applyResearchFilterChange();
+  });
+
+  function focusSample(code: string, pushUrl = false) {
+    const clean = code.trim().toLowerCase();
+    const match = byCode.get(code) || byCodeLower.get(clean);
+    if (match) {
+      let needRedraw = false;
+      if (selectedBucket && selectedBucket !== match.bucketKey) {
+        selectedBucket = null;
+        renderLegend();
+        needRedraw = true;
+      }
+      if (selectedCultureId && sampleCultureMap.get(match.code) !== selectedCultureId) {
+        selectedCultureId = null;
+        renderCultureGrid();
+        needRedraw = true;
+      }
+      if (!matchesResearchFilters(match)) {
+        dateFilter = 'all';
+        covFilter = 'all';
+        mtdnaFilter = 'all';
+        if (dateSelectEl) dateSelectEl.value = 'all';
+        if (covSelectEl) covSelectEl.value = 'all';
+        if (mtdnaSelectEl) mtdnaSelectEl.value = 'all';
+        syncFilterResetBtn();
+        needRedraw = true;
+      }
+      if (!uncToggle.checked && match.uncertain_placement) {
+        uncToggle.checked = true;
+        needRedraw = true;
+      }
+      if (match.year_mean !== null && match.year_mean > Number(sliderEl.value)) {
+        sliderEl.value = sliderEl.max;
+        needRedraw = true;
+      }
+      if (needRedraw) {
+        updateMap();
+        renderGeoTable();
+        renderPendTable();
+      }
+      showDetail(match, false);
+      const targetK = Math.max(currentK, 3.5);
+      setActiveViewButtons(null);
+      svg.transition().duration(450).call(zoom.transform, d3.zoomIdentity.translate(W / 2 - match.px * targetK, H / 2 - match.py * targetK).scale(targetK));
+      if (pushUrl) onSelectSample?.(match.code);
+      return;
+    }
+    const pend = pendingByCodeLower.get(clean);
+    if (pend) {
+      showDetail(pend, true);
+      renderPendTable();
+      if (pushUrl) onSelectSample?.(pend.code);
+    }
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-map-view]').forEach((btn) => {
@@ -663,28 +802,25 @@ export function initAncientMapModule(
   zoomToRegion('world', false);
 
   return {
+    focusSample(code: string) {
+      stopPlay();
+      focusSample(code, false);
+    },
     filterByBucket(bucketKey: string | null, sampleCode?: string) {
       stopPlay();
-      const match = sampleCode ? byCode.get(sampleCode) : undefined;
-      if (match) {
-        selectedBucket = match.bucketKey;
-      } else if (bucketKey === 'A-PR2921') {
-        selectedBucket = 'A-ROOT';
-      } else {
-        selectedBucket = bucketKey && bucketCounts.has(bucketKey) ? bucketKey : null;
+      if (sampleCode) {
+        focusSample(sampleCode, false);
+        return;
       }
+      selectedBucket = bucketKey === 'A-PR2921' ? 'A-ROOT' : bucketKey && bucketCounts.has(bucketKey) ? bucketKey : null;
       selectedCultureId = null;
       sliderEl.value = sliderEl.max;
       renderLegend();
       renderCultureGrid();
       const shown = updateMap();
       renderGeoTable();
-      if (match) {
-        showDetail(match);
-        const targetK = 3.5;
-        setActiveViewButtons(null);
-        svg.transition().duration(450).call(zoom.transform, d3.zoomIdentity.translate(W / 2 - match.px * targetK, H / 2 - match.py * targetK).scale(targetK));
-      } else if (selectedBucket) {
+      renderPendTable();
+      if (selectedBucket) {
         autoFrameSamples(shown);
       } else {
         zoomToRegion('world');
