@@ -3,6 +3,7 @@ import { fmtYear, initLttModule } from './charts/ltt';
 import { initPhyloExplorerModule } from './charts/phyloExplorer';
 import { initGeoExplorerModule } from './charts/geoExplorer';
 import { initMrcaCalculator } from './utils/mrcaCompare';
+import { downloadCsv, downloadJson, exportSvgWithCitation, mountResearchExportBar } from './utils/researchExport';
 import {
   enableHistory,
   mountCiteButton,
@@ -462,6 +463,66 @@ async function boot() {
   mountCiteButton(
     `World Y-DNA Macro Atlas (A-PR2921). Aggregate visualization of FTDNA Discover v${data.meta.discover_tree_version} (snapshot ${data.meta.generated_at_utc.slice(0, 10)}) and published ancient Y-DNA genomes. https://davrock.github.io/ydna-world-atlas/`,
   );
+
+  const snapDay = data.meta.generated_at_utc.slice(0, 10);
+  const expCaption = `World Y-DNA Atlas · FTDNA Discover v${data.meta.discover_tree_version} (${snapDay}) · https://davrock.github.io/ydna-world-atlas/ · Zero PII`;
+  const provMeta = (scope: string) => ({
+    atlas: 'ydna-world-atlas',
+    discoverVersion: data.meta.discover_tree_version,
+    snapshotDate: snapDay,
+    url: 'https://davrock.github.io/ydna-world-atlas/',
+    scope,
+  });
+  mountResearchExportBar(document.getElementById('ltt-chart'), 'export-bar-ltt', [
+    { label: 'Download SVG', run: () => exportSvgWithCitation(document.querySelector('#ltt-chart svg'), 'world-ltt-timeline', 'svg', expCaption) },
+    { label: 'Download PNG', run: () => exportSvgWithCitation(document.querySelector('#ltt-chart svg'), 'world-ltt-timeline', 'png', expCaption) },
+    {
+      label: 'Export LTT CSV',
+      run: () => {
+        const seriesList = Object.values(data.ltt.series);
+        const rows = data.ltt.bins.flatMap((yr, i) =>
+          seriesList.map((s) => [yr, s.key, s.label, s.raw_per_century[i] ?? 0, s.ci_smoothed_per_century[i] ?? 0, s.cumulative_clades[i] ?? 0]),
+        );
+        downloadCsv('world-ltt-series.csv', ['year', 'series_key', 'label', 'raw_splits', 'smoothed_68ci', 'cumulative_clades'], rows, 'Exported world-ltt-series.csv');
+      },
+    },
+  ]);
+  mountResearchExportBar(document.getElementById('phylo-sunburst'), 'export-bar-phylo', [
+    { label: 'Download SVG', run: () => exportSvgWithCitation(document.querySelector('#phylo-sunburst svg'), 'world-phylogeny-sunburst', 'svg', expCaption) },
+    { label: 'Download PNG', run: () => exportSvgWithCitation(document.querySelector('#phylo-sunburst svg'), 'world-phylogeny-sunburst', 'png', expCaption) },
+    {
+      label: 'Export Clades CSV',
+      run: () => {
+        const rows = data.phylogeny.nodes.map((n) => [n.clade, n.parent ?? '', n.major_clade, n.depth, n.testers, n.formed_mean ?? '', n.tmrca_mean ?? '', n.bottleneck_yrs ?? '', n.variants_count, n.child_count]);
+        downloadCsv('world-clades-aggregate.csv', ['clade', 'parent', 'major_clade', 'depth', 'testers', 'formed_mean', 'tmrca_mean', 'bottleneck_yrs', 'variants_count', 'child_count'], rows, 'Exported world-clades-aggregate.csv');
+      },
+    },
+  ]);
+  mountResearchExportBar(document.getElementById('anc-map'), 'export-bar-ancient', [
+    { label: 'Map SVG', run: () => exportSvgWithCitation(document.querySelector('#anc-map svg'), 'world-ancient-dna-map', 'svg', expCaption) },
+    { label: 'Map PNG', run: () => exportSvgWithCitation(document.querySelector('#anc-map svg'), 'world-ancient-dna-map', 'png', expCaption) },
+    {
+      label: 'Export Ancient DNA CSV',
+      run: () => {
+        const all = [...data.ancient.geocoded, ...data.ancient.pending_coords];
+        const rows = all.map((a) => [a.code, a.name, a.haplogroup, a.major_clade, a.year_mean ?? '', a.country ?? '', a.site ?? '', a.culture ?? '', a.lat ?? '', a.lon ?? '', a.mtdna ?? '', a.date_method ?? '', a.c14_date ?? '', a.cov ?? '', a.doi ?? '']);
+        downloadCsv('world-ancient-dna.csv', ['code', 'name', 'haplogroup', 'major_clade', 'year_mean', 'country', 'site', 'culture', 'lat', 'lon', 'mtdna', 'date_method', 'c14_date', 'cov', 'doi'], rows, 'Exported world-ancient-dna.csv');
+      },
+    },
+  ]);
+  mountResearchExportBar(document.getElementById('world-heatmap-wrap'), 'export-bar-geo', [
+    {
+      label: 'Export Heatmap CSV',
+      run: () => {
+        const rows = data.heatmap.cells.map((c) => [c.country, c.clade, c.count, c.denominator ?? '', c.prevalence_pct ?? '', c.est_living_men ?? '']);
+        downloadCsv('world-heatmap.csv', ['country', 'clade', 'count', 'denominator', 'prevalence_pct', 'est_living_men'], rows, 'Exported world-heatmap.csv');
+      },
+    },
+    {
+      label: 'Export Major Clades JSON',
+      run: () => downloadJson('world-major-clades.json', provMeta('Aggregate global major haplogroups & country prevalence'), data.major_clades, 'Exported world-major-clades.json'),
+    },
+  ]);
   wireShareButton('share-view-btn');
   wireKeyboardShortcuts();
 
