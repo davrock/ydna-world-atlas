@@ -299,8 +299,13 @@ async function boot() {
     void loadAncientMap().then((m) => m?.jumpToEra(cutoffYear, bucketKey));
     scrollToPanel('panel-ancient');
   });
-  const phylo = initPhyloExplorerModule(data, showTip, hideTip);
-  const geo = initGeoExplorerModule(data, showTip, hideTip);
+  const jumpCompare = (clade: string) => {
+    tabs.activate(tabNames.indexOf('compare'));
+    mrcaCtrl?.setPair(clade, '', true);
+    scrollToPanel('panel-compare');
+  };
+  const phylo = initPhyloExplorerModule(data, showTip, hideTip, jumpCompare);
+  const geo = initGeoExplorerModule(data, showTip, hideTip, jumpCompare);
 
   const phyloByClade = new Map(data.phylogeny.nodes.map((n) => [n.clade, n]));
   const majorByClade = new Map(data.major_clades.map((c) => [c.clade, c]));

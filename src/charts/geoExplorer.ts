@@ -23,7 +23,9 @@ export function initGeoExplorerModule(
   data: AtlasData,
   showTip: (ev: MouseEvent, html: string) => void,
   hideTip: () => void,
+  onCompare?: (clade: string) => void,
 ) {
+  const lookupSet = new Set(data.lookup.clades.map((c) => c.clade));
   const selectEl = document.getElementById('geo-clade-select') as HTMLSelectElement;
   const btnPrev = document.getElementById('mode-prev') as HTMLButtonElement;
   const btnPop = document.getElementById('mode-pop') as HTMLButtonElement;
@@ -321,15 +323,18 @@ export function initGeoExplorerModule(
             <td>${c.share_of_world_pct.toFixed(1)}%</td>
             <td>${topC ? `${topC.country} (${topC.prevalence_pct!.toFixed(1)}%)` : '—'}</td>
             <td>${c.ancient_count}</td>
-            <td><a href="${c.discover_url}" target="_blank" rel="noopener">Discover &nearr;</a>${c.deep_atlas_url ? ` &middot; <a href="${c.deep_atlas_url}" target="_blank" rel="noopener"><strong>Deep Atlas &nearr;</strong></a>` : ''}</td>
+            <td><a href="${c.discover_url}" target="_blank" rel="noopener">Discover &nearr;</a>${c.deep_atlas_url ? ` &middot; <a href="${c.deep_atlas_url}" target="_blank" rel="noopener"><strong>Deep Atlas &nearr;</strong></a>` : ''}${lookupSet.has(c.clade) ? ` &middot; <a href="./clade/${encodeURIComponent(c.clade)}/">Clade page</a>` : ''}${onCompare ? ` &middot; <button type="button" class="clade-link-btn" data-compare="${c.clade}">Compare</button>` : ''}</td>
           </tr>`;
       })
       .join('');
     tableBody.querySelectorAll<HTMLTableRowElement>('tr[data-clade]').forEach((tr) => {
       tr.addEventListener('click', (ev) => {
-        if ((ev.target as HTMLElement).tagName === 'A') return;
+        if ((ev.target as HTMLElement).closest('a, button')) return;
         selectClade(tr.dataset.clade!);
       });
+    });
+    tableBody.querySelectorAll<HTMLButtonElement>('button[data-compare]').forEach((btn) => {
+      btn.addEventListener('click', () => onCompare?.(btn.dataset.compare!));
     });
   }
 
