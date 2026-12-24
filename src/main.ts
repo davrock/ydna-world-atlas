@@ -426,12 +426,45 @@ async function boot() {
   let ancientMapPromise: Promise<AncientModule | null> | null = null;
   function loadAncientMap(): Promise<AncientModule | null> {
     if (ancientMapPromise) return ancientMapPromise;
-    ancientMapPromise = Promise.all([restReady, import('./charts/ancientMap')])
-      .then(async ([ok, mod]) => {
+    ancientMapPromise = Promise.all([restReady, import('./charts/ancientMap'), import('./utils/ancientInsights')])
+      .then(async ([ok, mod, insMod]) => {
         if (!ok) throw new Error('The ancient burials could not be loaded.');
         const m = await mod.initAncientMapModule(data, showTip, hideTip, (sampleCode) => {
           activeSample = sampleCode;
           if (activeTabName === 'ancient') syncUrlState('ancient', activeClade, { sample: sampleCode });
+        });
+        const allSamples = [...data.ancient.geocoded, ...data.ancient.pending_coords].map((s) => ({
+          code: s.code,
+          name: s.name,
+          haplogroup: s.haplogroup,
+          groupKey: s.major_clade,
+          groupLabel: s.major_clade_label,
+          color: s.color,
+          year_mean: s.year_mean,
+          country: s.country,
+          site: s.site,
+          culture: s.culture,
+          mtdna: s.mtdna,
+          lat: s.lat,
+          lon: s.lon,
+          ancestors: s.ancestors,
+        }));
+        insMod.mountAncientInsights({
+          atlasId: 'ydna-world',
+          samples: allSamples,
+          availableClades: new Set(data.lookup.clades.map((c) => c.clade)),
+          sliderId: 'anc-slider',
+          onFocusSample: (code) => m.focusSample(code),
+          onComparePair: (a, b) => {
+            tabs.activate(tabNames.indexOf('compare'));
+            mrcaCtrl?.setPair(a, b, true);
+            scrollToPanel('panel-compare');
+          },
+          onCompareSingle: (a) => {
+            tabs.activate(tabNames.indexOf('compare'));
+            mrcaCtrl?.setPair(a, '', true);
+            scrollToPanel('panel-compare');
+          },
         });
         document.body.dataset.ancientReady = 'true';
         return m;
