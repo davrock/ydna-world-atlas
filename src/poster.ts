@@ -1,6 +1,6 @@
 import * as d3 from 'd3';
 import { feature } from 'topojson-client';
-import countriesAtlas from 'world-atlas/countries-50m.json';
+import countriesUrl from 'world-atlas/countries-50m.json?url';
 import type { AtlasData, MajorClade } from './types';
 import { fmtYear } from './charts/ltt';
 import { fmtMen } from './charts/geoExplorer';
@@ -67,7 +67,7 @@ function drawRibbon(data: AtlasData) {
   svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((d) => `${d}%`)).selectAll('text').attr('font-size', 9.5);
 }
 
-function drawMap(data: AtlasData) {
+function drawMap(data: AtlasData, countriesAtlas: unknown) {
   document.getElementById('p-map-legend')!.innerHTML = data.ancient.buckets
     .slice(0, 12)
     .map((b) => `<span><span class="ldot" style="background:${b.color}"></span>${b.label.split(' ')[0]}</span>`)
@@ -181,7 +181,10 @@ function drawBias(data: AtlasData) {
 }
 
 async function boot() {
-  const data = (await (await fetch('./data/ydna-world-atlas.json')).json()) as AtlasData;
+  const [dataRes, topoRes] = await Promise.all([fetch('./data/ydna-world-atlas.json'), fetch(countriesUrl)]);
+  if (!dataRes.ok) throw new Error(`Failed to load atlas data: HTTP ${dataRes.status}`);
+  if (!topoRes.ok) throw new Error(`Failed to load world map geometry: HTTP ${topoRes.status}`);
+  const [data, countriesAtlas] = (await Promise.all([dataRes.json(), topoRes.json()])) as [AtlasData, unknown];
   const em2 = data.major_clades.find((c) => c.clade === 'E-M2');
   document.getElementById('p-ver')!.textContent = `v${data.meta.discover_tree_version}`;
   document.getElementById('p-tot-sub')!.textContent = data.meta.global_world_testers.toLocaleString();
@@ -192,7 +195,7 @@ async function boot() {
   document.getElementById('p-ftr-date')!.textContent = `Discover v${data.meta.discover_tree_version} · ${data.meta.generated_at_utc.slice(0, 10)}`;
 
   drawRibbon(data);
-  drawMap(data);
+  drawMap(data, countriesAtlas);
   drawHeatmap(data);
   drawBias(data);
   document.body.dataset.posterReady = 'true';

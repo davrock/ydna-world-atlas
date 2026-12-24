@@ -1,6 +1,22 @@
 import * as d3 from 'd3';
 import { feature } from 'topojson-client';
-import countriesAtlas from 'world-atlas/countries-50m.json';
+import countriesUrl from 'world-atlas/countries-50m.json?url';
+
+let cachedCountriesAtlas: Promise<unknown> | null = null;
+function loadCountriesAtlas(): Promise<unknown> {
+  if (!cachedCountriesAtlas) {
+    cachedCountriesAtlas = fetch(countriesUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to load map geometry: HTTP ${res.status}`);
+        return res.json();
+      })
+      .catch((err) => {
+        cachedCountriesAtlas = null;
+        throw err;
+      });
+  }
+  return cachedCountriesAtlas;
+}
 import type { AncientSample, AtlasData } from '../types';
 import { fmtYear } from './ltt';
 import { copyText } from '../utils/atlasTools';
@@ -73,12 +89,13 @@ function classifyBucket(a: AncientSample): RefinedBucket {
   };
 }
 
-export function initAncientMapModule(
+export async function initAncientMapModule(
   data: AtlasData,
   showTip: (ev: MouseEvent, html: string) => void,
   hideTip: () => void,
   onSelectSample?: (code: string | null) => void,
 ) {
+  const countriesAtlas = await loadCountriesAtlas();
   const sliderEl = document.getElementById('anc-slider') as HTMLInputElement;
   const yearLabelEl = document.getElementById('anc-year-label')!;
   const countLabelEl = document.getElementById('anc-count-label')!;

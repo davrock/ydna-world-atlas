@@ -260,7 +260,7 @@ function setupTabs(onTabActivate: (panelId: string) => void) {
   return { activate };
 }
 
-type AncientModule = ReturnType<typeof import('./charts/ancientMap').initAncientMapModule>;
+type AncientModule = Awaited<ReturnType<typeof import('./charts/ancientMap').initAncientMapModule>>;
 
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -271,11 +271,9 @@ async function fetchJson<T>(url: string): Promise<T> {
 async function boot() {
   initThemeToggle();
   mountSuiteNav('world');
-  // The first chart needs only the core file. Thousands of burials and the map outlines follow in parallel.
+  // The first chart needs only the core file. Thousands of burials load in parallel; the map chunk loads only when opened.
   const restPromise = fetchJson<Pick<AtlasData, 'ancient'>>('./data/ydna-world-atlas.rest.json');
-  const mapPromise = import('./charts/ancientMap');
   restPromise.catch(() => {});
-  mapPromise.catch(() => {});
   const core = await fetchJson<Omit<AtlasData, 'ancient'>>('./data/ydna-world-atlas.core.json');
   const data: AtlasData = { ...core, ancient: { geocoded: [], pending_coords: [], buckets: [] } };
 
@@ -291,11 +289,11 @@ async function boot() {
     if (glossaryPanel) glossaryPanel.hidden = true;
   });
 
-  let ancient: AncientModule | null = null;
+  let restDone = false;
   const ltt = initLttModule(data, showTip, hideTip, (cutoffYear, bucketKey) => {
     activeClade = bucketKey;
     tabs.activate(2);
-    void ancientReady.then((m) => m?.jumpToEra(cutoffYear, bucketKey));
+    void loadAncientMap().then((m) => m?.jumpToEra(cutoffYear, bucketKey));
     scrollToPanel('panel-ancient');
   });
   const phylo = initPhyloExplorerModule(data, showTip, hideTip);
@@ -337,13 +335,14 @@ async function boot() {
     if (panelId === 'panel-ltt') ltt.rerender();
     else if (panelId === 'panel-phylo') phylo.rerender();
     else if (panelId === 'panel-geo') geo.rerender();
+    else if (panelId === 'panel-ancient') void loadAncientMap();
   });
 
   const showClade = (tab: string, clade: string | null, sampleCode?: string) => {
     if (tab === 'phylo' && clade) phylo.zoomToClade(clade);
     else if (tab === 'geo' && clade) geo.selectClade(clade);
     else if (tab === 'ancient') {
-      void ancientReady.then((m) => {
+      void loadAncientMap().then((m) => {
         if (sampleCode) m?.focusSample(sampleCode);
         else m?.filterByBucket(clade);
       });
@@ -406,29 +405,46 @@ async function boot() {
     onOpenBurial: (code) => jump('ancient', null, code),
   });
 
-  const ancientReady: Promise<AncientModule | null> = Promise.all([restPromise, mapPromise])
-    .then(([rest, mod]) => {
+  const restReady: Promise<boolean> = restPromise
+    .then((rest) => {
       data.ancient = rest.ancient;
-      ancient = mod.initAncientMapModule(data, showTip, hideTip, (sampleCode) => {
-        activeSample = sampleCode;
-        if (activeTabName === 'ancient') syncUrlState('ancient', activeClade, { sample: sampleCode });
-      });
+      restDone = true;
       ltt.refreshAncient();
       if (activeTabName === 'phylo') phylo.rerender();
       search.refresh();
       mrcaCtrl?.refresh();
-      document.body.dataset.ancientReady = 'true';
-      return ancient;
+      return true;
     })
     .catch((err) => {
       console.error(err);
-      const stage = document.getElementById('anc-map');
-      if (stage) stage.textContent = 'The ancient burials could not be loaded. Please reload the page to try again.';
-      return null;
+      return false;
     });
 
+  let ancientMapPromise: Promise<AncientModule | null> | null = null;
+  function loadAncientMap(): Promise<AncientModule | null> {
+    if (ancientMapPromise) return ancientMapPromise;
+    ancientMapPromise = Promise.all([restReady, import('./charts/ancientMap')])
+      .then(async ([ok, mod]) => {
+        if (!ok) throw new Error('The ancient burials could not be loaded.');
+        const m = await mod.initAncientMapModule(data, showTip, hideTip, (sampleCode) => {
+          activeSample = sampleCode;
+          if (activeTabName === 'ancient') syncUrlState('ancient', activeClade, { sample: sampleCode });
+        });
+        document.body.dataset.ancientReady = 'true';
+        return m;
+      })
+      .catch((err) => {
+        console.error(err);
+        ancientMapPromise = null;
+        const stage = document.getElementById('anc-map');
+        if (stage) stage.textContent = 'The ancient burials could not be loaded. Please reload the page to try again.';
+        return null;
+      });
+    return ancientMapPromise;
+  }
+
   hydrateOverview(data, (k) => jump('geo', k), tabs.activate);
-  const search = createLookup(data, () => ancient !== null, {
+  const search = createLookup(data, () => restDone, {
     jumpPhyloClade: (k) => jump('phylo', k),
     jumpGeoClade: (k) => jump('geo', k),
     jumpAncientClade: (b, s) => jump('ancient', b, s),
