@@ -95,6 +95,7 @@ function createLookup(
     jumpAncientClade: (bucketKey: string | null, sampleCode?: string) => void;
     jumpAncientSample: (sampleCode: string) => void;
     jumpGeoCountry: (topClade: string) => void;
+    jumpCompare: (cladeKey: string) => void;
   },
 ): CladeSearch {
   const major = new Map<string, MajorClade>(data.major_clades.map((c) => [c.clade, c]));
@@ -174,6 +175,7 @@ function createLookup(
     getCountries: () => searchCountries,
     onSelectBurial: (code) => actions.jumpAncientSample(code),
     onSelectCountry: (g) => actions.jumpGeoCountry(g.topClade || 'R-M343'),
+    onCompare: (clade) => actions.jumpCompare(clade),
   });
 }
 
@@ -450,6 +452,11 @@ async function boot() {
     jumpAncientClade: (b, s) => jump('ancient', b, s),
     jumpAncientSample: (code) => jump('ancient', null, code),
     jumpGeoCountry: (topClade) => jump('geo', topClade),
+    jumpCompare: (clade) => {
+      tabs.activate(tabNames.indexOf('compare'));
+      mrcaCtrl?.setPair(clade, '', true);
+      scrollToPanel('panel-compare');
+    },
   });
 
   mountCiteButton(
@@ -470,7 +477,7 @@ async function boot() {
     search.close();
     if (effectiveTab === 'compare' && (st.a || st.b) && mrcaCtrl) {
       const cur = mrcaCtrl.getPair();
-      mrcaCtrl.setPair(st.a || cur.a, st.b || cur.b, false);
+      mrcaCtrl.setPair(st.a || cur.a, st.b ?? '', false);
     }
     activeClade = st.clade;
     activeSample = effectiveTab === 'ancient' ? (st.sample ?? null) : null;
